@@ -400,11 +400,16 @@ function step(dt){
   if(!player){
    throttle=r.v<targetSpeed-1.2?1:0;
    brake=0;
+  }else if(brake){
+   throttle=0;
   }
-  const automaticBrake=r.v>targetSpeed+1.1;
+  /* Corner-speed planning is an AI aid, not a hidden speed limiter for the
+     player. The driver controls the throttle and brake; on a straight, full
+     throttle can use the car's full top speed. */
+  const automaticBrake=!player&&r.v>targetSpeed+1.1;
   const braking=!!brake||automaticBrake;
-  const engine=throttle?c.acc*(player?1:r.ai.accel)*(drafting?1.08:1):0;
-  const engineDrag=throttle?0:(braking?0:2.8);
+  const engine=throttle?c.acc*(player?1.12:r.ai.accel)*(drafting?1.08:1):0;
+  const engineDrag=throttle?0:(brake?0:(automaticBrake?0:1.7));
   const brakeRate=braking?c.acc*(brake?2.15:1.75):0;
   r.v=clamp(r.v+(engine-engineDrag-brakeRate)*dt,0,maxSpeed);
 
