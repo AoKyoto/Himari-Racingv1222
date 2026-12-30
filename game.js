@@ -70,14 +70,43 @@ const TRACKS=[
  {name:'Kyoto',seed:67,R:450,w:[[5,.065],[3,.05]],a:col(.95,.48,.18),b:col(.32,.58,.78),top:col(.38,.62,.82),low:col(.72,.8,.86),fog:col(.52,.62,.69),wet:.04,tint:col(1.05,1.03,.98),sh:col(.08,.09,.12),dens:1.05,tall:.58,torii:true,traditional:true,day:true,sun:col(.52,.7,.96)}];
 const SUN=(()=>{const v=[.35,.27,.9],l=Math.hypot(...v);return v.map(x=>x/l)})();
 
+/* Hand-authored circuit centerlines, traced from the supplied layout sketches.
+   Coordinates are normalized; each route is scaled by its track's R value. */
+const CIRCUITS={
+ Tokyo:[
+  [0,0],[.42,.24],[.72,.30],[.91,.22],[.96,.04],[.90,-.10],[.77,-.11],[.70,-.02],[.78,.08],[.91,.04],[.98,-.12],[.94,-.34],[.78,-.49],[.58,-.48],[.48,-.39],[.47,-.25],[.38,-.20],[.25,-.30],[.10,-.28],[-.08,-.18],[-.22,-.02],[-.25,.20],[-.18,.37],[-.02,.42],[.08,.56],[.03,.72],[-.12,.75],[-.17,.58],[-.28,.50],[-.48,.47],[-.58,.30],[-.56,.08],[-.43,-.02],[-.28,-.10],[-.16,-.02],[-.10,.08],[-.04,.06]
+ ],
+ Kyoto:[
+  [0,0],[-.20,-.17],[-.28,-.36],[-.20,-.54],[-.02,-.58],[.08,-.48],[.04,-.34],[.20,-.32],[.43,-.36],[.60,-.30],[.68,-.14],[.56,-.02],[.62,.12],[.76,.25],[.78,.48],[.65,.62],[.48,.65],[.35,.52],[.22,.42],[.02,.43],[-.18,.49],[-.40,.43],[-.53,.26],[-.52,.06],[-.40,-.02],[-.26,.02],[-.12,.08],[-.02,.03]
+ ],
+ Osaka:[
+  [0,0],[-.12,-.10],[-.02,-.23],[-.16,-.37],[-.38,-.32],[-.48,-.12],[-.44,.10],[-.30,.24],[-.40,.40],[-.60,.46],[-.72,.34],[-.66,.18],[-.48,.12],[-.34,.18],[-.18,.16],[-.08,.26],[.04,.28],[.14,.17],[.22,.31],[.32,.18],[.40,.30],[.50,.22],[.65,.10],[.80,.08],[.90,.20],[.88,.38],[.72,.48],[.52,.42],[.36,.48],[.22,.58],[.04,.54],[-.08,.42],[-.22,.50],[-.38,.55],[-.52,.50],[-.56,.35],[-.42,.25],[-.24,.30],[-.10,.18]
+ ],
+ Sapporo:[
+  [0,0],[-.22,-.08],[-.40,-.18],[-.52,-.35],[-.50,-.58],[-.34,-.70],[-.14,-.66],[-.08,-.48],[-.20,-.38],[-.10,-.28],[.08,-.34],[.26,-.42],[.42,-.40],[.48,-.22],[.52,.02],[.68,.20],[.82,.22],[.88,.08],[.78,-.02],[.72,-.18],[.76,-.42],[.68,-.62],[.48,-.70],[.32,-.62],[.20,-.50],[.02,-.48],[-.12,-.54],[-.22,-.42],[-.12,-.28],[.08,-.22],[.28,-.18],[.40,-.04],[.32,.14],[.12,.20],[-.08,.18],[-.22,.12],[-.30,.02]
+ ],
+ Nagasaki:[
+  [0,0],[-.18,-.18],[-.16,-.42],[-.02,-.62],[.20,-.68],[.40,-.62],[.52,-.45],[.50,-.24],[.62,-.08],[.78,.08],[.82,.30],[.68,.42],[.48,.38],[.32,.28],[.18,.34],[.22,.56],[.36,.72],[.20,.82],[-.02,.82],[-.26,.72],[-.42,.54],[-.20,.36],[.02,.18],[.20,.08],[.34,.02],[.50,-.02],[.56,-.18],[.40,-.30],[.18,-.28],[-.02,-.20],[-.18,-.08]
+ ]
+};
 function buildPath(t){
- const R0=rng(t.seed),ph=t.w.map(()=>R0()*TAU),fine=[];
- for(let i=0;i<=3000;i++){const th=i/3000*TAU;let r=1;t.w.forEach(([k,a],j)=>r+=a*Math.sin(k*th+ph[j]));fine.push([Math.cos(th)*r*t.R,Math.sin(th)*r*t.R])}
+ const route=CIRCUITS[t.name],fine=[];
+ if(route){
+  const n=route.length,cat=(p0,p1,p2,p3,u)=>.5*(2*p1+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u);
+  for(let i=0;i<3000;i++){const q=i/3000*n,j=Math.floor(q),u=q-j;
+   const a=route[(j-1+n)%n],b=route[j%n],c=route[(j+1)%n],d=route[(j+2)%n];
+   fine.push([cat(a[0],b[0],c[0],d[0],u)*t.R,cat(a[1],b[1],c[1],d[1],u)*t.R]);
+  }
+ }else{
+  const R0=rng(t.seed),ph=t.w.map(()=>R0()*TAU);
+  for(let i=0;i<3000;i++){const th=i/3000*TAU;let r=1;t.w.forEach(([k,a],j)=>r+=a*Math.sin(k*th+ph[j]));fine.push([Math.cos(th)*r*t.R,Math.sin(th)*r*t.R])}
+ }
+ fine.push(fine[0]);
  const acc=[0];for(let i=1;i<fine.length;i++)acc.push(acc[i-1]+Math.hypot(fine[i][0]-fine[i-1][0],fine[i][1]-fine[i-1][1]));
  const total=acc[acc.length-1],N=Math.round(total/DS/CH)*CH,step=total/N,pts=[];
- for(let i=0,j=0;i<N;i++){const s=i*step;while(acc[j+1]<s)j++;const f=(s-acc[j])/(acc[j+1]-acc[j]);
+ for(let i=0,j=0;i<N;i++){const s=i*step;while(j<acc.length-2&&acc[j+1]<s)j++;const f=(s-acc[j])/(acc[j+1]-acc[j]);
   pts.push({x:lerp(fine[j][0],fine[j+1][0],f),z:lerp(fine[j][1],fine[j+1][1],f)})}
- pts.forEach((p,i)=>{const a=pts[(i+N-1)%N],b=pts[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);p.tx=dx/l;p.tz=dz/l;p.yaw=Math.atan2(p.tx,p.tz)});
+ pts.forEach((p,i)=>{const a=pts[(i+N-1)%N],b=pts[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;p.tx=dx/l;p.tz=dz/l;p.yaw=Math.atan2(p.tx,p.tz)});
  pts.forEach((p,i)=>{const b=pts[(i+3)%N];p.k=(b.tx*-p.tz+b.tz*p.tx)/(3*step)});
  return{pts,N,step,len:total}}
 
