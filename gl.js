@@ -161,7 +161,7 @@ void main(){if(uMirror>.5&&vW.y<0.)discard;vec3 V=normalize(uCam-vW);
  float d=length(vW-uCam),fade=smoothstep(4.,22.,d)*exp(-d*uFogD*d*uFogD);
  o=vec4(vCol*f*h*h*.22*fade,1);}`;
 const QUAD_VS=HEAD+`out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,.99999,1);}`;
-const SKY_FS=HEAD+ENV+`in vec2 uv;uniform vec3 uF,uR,uU;out vec4 o;
+const SKY_FS=HEAD+ENV+`in vec2 uv;uniform vec3 uF,uR,uU;uniform sampler2D uDaySky;uniform float uUseDaySky;out vec4 o;
 float hash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
 void main(){vec2 p=uv*2.-1.;vec3 d=normalize(uF+uR*p.x+uU*p.y);
  vec3 c=mix(uFog,mix(uSkyLow,uSkyTop,sqrt(clamp(d.y,0.,1.))),smoothstep(0.,.18,d.y));
@@ -169,6 +169,7 @@ void main(){vec2 p=uv*2.-1.;vec3 d=normalize(uF+uR*p.x+uU*p.y);
  float a=atan(d.x,d.z)*38.,b=.03+.11*hash(vec2(floor(a),3.));
  if(d.y<b&&d.y>-.02){c=uFog*.7;c+=vec3(1.,.6,.4)*step(.86,hash(floor(vec2(a*6.,d.y*260.))))*.35;}
  float s=max(dot(d,uSun),0.);c+=vec3(1.,.85,.95)*smoothstep(.9990,.9993,s)*2.0+uNeonA*pow(s,60.)*.5;
+ if(uUseDaySky>.5){vec2 suv=vec2(atan(d.x,d.z)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.14159265+.5);vec3 photo=texture(uDaySky,suv).rgb;float blend=smoothstep(-.18,.08,d.y);c=mix(c,photo,blend);}
  o=vec4(c,1);}`;
 const DOWN_FS=HEAD+`in vec2 uv;uniform sampler2D uT;uniform vec2 uPx;uniform float uCut;out vec4 o;
 void main(){vec3 c=(texture(uT,uv+uPx*vec2(-1,-1)).rgb+texture(uT,uv+uPx*vec2(1,-1)).rgb+texture(uT,uv+uPx*vec2(-1,1)).rgb+texture(uT,uv+uPx).rgb)*.25;
@@ -199,7 +200,7 @@ class Renderer{
   this.gl=gl;this.canvas=canvas;this.hdr=!!gl.getExtension('EXT_color_buffer_float');
   this.p={main:this.prog(VS,FS),road:this.prog(ROAD_VS,ROAD_FS),cone:this.prog(VS,CONE_FS),sky:this.prog(QUAD_VS,SKY_FS),
    down:this.prog(QUAD_VS,DOWN_FS),up:this.prog(QUAD_VS,UP_FS),final:this.prog(QUAD_VS,FINAL_FS)};
-  this.empty=gl.createVertexArray();this.targets=null;this.textures();
+  this.empty=gl.createVertexArray();this.targets=null;this.textures();this.daySkies=[];this.loadDaySkies(['assets/sky-sunset.jpg','assets/sky-blue.jpg']);
  }
  prog(v,f){const gl=this.gl,p=gl.createProgram();
   for(const [type,src] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
@@ -215,6 +216,7 @@ class Renderer{
  texture(src){const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);return t}
+ loadDaySkies(sources){const gl=this.gl;sources.forEach((src,i)=>{const img=new Image();img.onload=()=>{gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);const tex=this.texture(img);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);this.daySkies[i]=tex};img.src=src})}
  /* procedural PBR maps: R = albedo, G = roughness, B = puddle mask, plus a normal map */
  textures(){
   const S=256,R=rng(7),make=fn=>{const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),d=x.createImageData(S,S);
@@ -275,7 +277,7 @@ class Renderer{
   const gl=this.gl;this.size(f.scale);
   const P=M.persp(f.fov,this.w/this.h,.6,1600),V=M.look(f.cam,f.look),VP=M.mul(P,V);
   const flip=M.id();flip[5]=-1;const MVP=M.mul(VP,flip);
-  const s=f.sky,env={uSkyTop:s.top,uSkyLow:s.low,uNeonA:s.a,uNeonB:s.b,uFog:s.fog,uSun:s.sun,uCam:f.cam,uFogD:f.fogD};
+  const s=f.sky,daySky=s.daySky>=0?this.daySkies[s.daySky]:null,env={uSkyTop:s.top,uSkyLow:s.low,uNeonA:s.a,uNeonB:s.b,uFog:s.fog,uSun:s.sun,uCam:f.cam,uFogD:f.fogD,uDaySky:daySky,uUseDaySky:daySky?1:0};
   const th=Math.tan(f.fov/2),F=[-V[2],-V[6],-V[10]],R=[V[0]*th*this.w/this.h,V[4]*th*this.w/this.h,V[8]*th*this.w/this.h],U=[V[1]*th,V[5]*th,V[9]*th];
   const scene=(t,vp,mirror,solids,cones)=>{
    gl.bindFramebuffer(gl.FRAMEBUFFER,t.fb);gl.viewport(0,0,t.w,t.h);gl.clear(gl.DEPTH_BUFFER_BIT);

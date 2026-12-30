@@ -66,8 +66,8 @@ const TRACKS=[
  {name:'Tokyo',seed:11,R:400,w:[[3,.13],[5,.04]],a:col(1,.12,.52),b:col(.05,.78,1),top:col(.004,.008,.035),low:col(.13,.035,.2),fog:col(.055,.025,.12),wet:.85,tint:col(1.04,.98,1.1),sh:col(0,.005,.03),dens:1.25,tall:1.25},
  {name:'Osaka',seed:23,R:330,w:[[2,.16],[4,.07]],a:col(1,.48,.08),b:col(.95,.08,.38),top:col(.018,.006,.025),low:col(.22,.055,.075),fog:col(.1,.03,.055),wet:1,tint:col(1.1,.99,.92),sh:col(.01,0,.025),dens:1.4,tall:.8},
  {name:'Sapporo',seed:37,R:520,w:[[3,.09],[2,.08]],a:col(.12,.62,1),b:col(.18,1,.78),top:col(.004,.018,.045),low:col(.025,.12,.2),fog:col(.018,.06,.1),wet:.45,tint:col(.94,1.06,1.12),sh:col(0,.012,.025),dens:.9,tall:.95},
- {name:'Nagasaki',seed:53,R:390,w:[[3,.11],[6,.025]],a:col(.95,.48,.18),b:col(.32,.66,.88),top:col(.34,.58,.78),low:col(.68,.77,.84),fog:col(.48,.59,.68),wet:.08,tint:col(1.04,1.02,.96),sh:col(.08,.09,.12),dens:.95,tall:.62,torii:true,traditional:true,day:true,sun:col(.55,.72,.95)},
- {name:'Kyoto',seed:67,R:450,w:[[5,.065],[3,.05]],a:col(.95,.48,.18),b:col(.32,.58,.78),top:col(.38,.62,.82),low:col(.72,.8,.86),fog:col(.52,.62,.69),wet:.04,tint:col(1.05,1.03,.98),sh:col(.08,.09,.12),dens:1.05,tall:.58,torii:true,traditional:true,day:true,sun:col(.52,.7,.96)}];
+ {name:'Nagasaki',seed:53,R:390,w:[[3,.11],[6,.025]],a:col(.95,.48,.18),b:col(.32,.66,.88),top:col(.34,.58,.78),low:col(.68,.77,.84),fog:col(.48,.59,.68),wet:.08,tint:col(1.04,1.02,.96),sh:col(.08,.09,.12),dens:.95,tall:.62,torii:true,traditional:true,day:true,daySky:0,sun:col(.55,.72,.95)},
+ {name:'Kyoto',seed:67,R:450,w:[[5,.065],[3,.05]],a:col(.95,.48,.18),b:col(.32,.58,.78),top:col(.38,.62,.82),low:col(.72,.8,.86),fog:col(.52,.62,.69),wet:.04,tint:col(1.05,1.03,.98),sh:col(.08,.09,.12),dens:1.05,tall:.58,torii:true,traditional:true,day:true,daySky:1,sun:col(.52,.7,.96)}];
 const SUN=(()=>{const v=[.35,.27,.9],l=Math.hypot(...v);return v.map(x=>x/l)})();
 
 /* Hand-authored circuit centerlines, traced from the supplied layout sketches.
@@ -592,7 +592,7 @@ function frame3d(dt){
   cones:q.volumetric?near(1,d,'cones'):[],cars,reflect:q.reflections,bloom:q.bloom,rays:q.volumetric&&q.bloom,grade:q.grading,wet:w.t.wet,half:HALF});
  R.free(fl);R.free(bt);
 }
-const sky=t=>({top:t.top,low:t.low,a:t.a,b:t.b,fog:t.fog,sun:t.sun||SUN,tint:t.tint,shadow:t.sh});
+const sky=t=>({top:t.top,low:t.low,a:t.a,b:t.b,fog:t.fog,sun:t.sun||SUN,tint:t.tint,shadow:t.sh,daySky:Number.isInteger(t.daySky)?t.daySky:-1});
 function hud(){
  const me=race.racers[0],c=CARS[me.id],L=world.path.len;
  $('pos').innerHTML=`${race.finished?race.place:rank()}<small>/6</small>`;
