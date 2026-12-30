@@ -490,6 +490,7 @@ function boot(data){
  requestAnimationFrame(loop);
 }
 $('enter').addEventListener('click',()=>{audio();$('intro').hidden=true;beep(660,.12,.05)});
+setTimeout(()=>{$('studioSplash').hidden=true;$('intro').hidden=false},2600);
 $('gl').addEventListener('webglcontextlost',e=>e.preventDefault());
 $('gl').addEventListener('webglcontextrestored',()=>location.reload());
 window.claude?.hot?.snapshot(()=>({screen,race,car:cfg.car,track:cfg.track}));
