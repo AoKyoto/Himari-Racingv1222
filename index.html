@@ -75,10 +75,27 @@ table{width:100%;border-collapse:collapse;margin:8px 0}td{padding:4px}tr.me{back
 @media(max-width:700px),(max-height:560px){#info{top:auto;bottom:178px;width:190px;padding:8px 14px}#info h2{font-size:17px}.stat{margin-top:3px;grid-template-columns:70px 1fr}.logo{font-size:20px}.go{font-size:19px;padding:10px 26px}.card{flex-basis:126px}.card canvas{height:28px}#big{font-size:54px}}
 @media(max-width:700px) and (orientation:portrait){#info{top:150px;bottom:auto}}
 @media(max-height:480px){#info{display:none}.card canvas{display:none}}
+
+#intro{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,#173c72 0%,#07122f 48%,#02040e 100%);isolation:isolate}
+#intro:before{content:"";position:absolute;inset:-30%;background:repeating-linear-gradient(112deg,transparent 0 8%,#20dfff0b 8.1% 8.3%,transparent 8.4% 16%);transform:translateX(-35%);animation:introRush 2.2s ease-out both}
+#intro:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#02040ee8);pointer-events:none}
+.intro-inner{position:relative;z-index:1;text-align:center;animation:introReveal 1.2s cubic-bezier(.16,1,.3,1) both}
+.intro-kicker{font-size:11px;letter-spacing:.65em;color:#65eaff;font-weight:900;margin-bottom:18px}
+.intro-logo{font-size:clamp(64px,13vw,150px);font-style:italic;font-weight:1000;letter-spacing:-.07em;line-height:.9;color:#fff;text-shadow:0 5px 0 #ff2e93,0 0 24px #22e4ff,0 0 70px #22e4ff88}
+.intro-sub{font-size:clamp(12px,2vw,18px);font-weight:900;letter-spacing:.55em;color:#b8f7ff;margin:22px 0 34px}
+#enter{font-size:18px;padding:14px 48px;background:#ffe21f;color:#080d25;font-weight:1000;letter-spacing:.22em;box-shadow:0 0 32px #ffe21f55;animation:introPulse 1.1s ease-in-out infinite alternate}
+#enter:hover{background:#fff}
+.intro-line{height:2px;width:min(360px,65vw);margin:0 auto 26px;background:linear-gradient(90deg,transparent,#22e4ff,#ff2e93,transparent);transform-origin:left;animation:introLine 1.6s ease-out both}
+@keyframes introRush{to{transform:translateX(35%)}}
+@keyframes introReveal{from{opacity:0;transform:translateY(36px) scale(.88);filter:blur(12px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes introPulse{to{box-shadow:0 0 48px #ffe21f99;transform:scale(1.035)}}
+@keyframes introLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){#intro:before,.intro-inner,.intro-line,#enter{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="gl" aria-label="3D race view"></canvas>
+<div id="intro"><div class="intro-inner"><div class="intro-kicker">JAPAN · STREET RACING</div><div class="intro-logo">HARUKI 1</div><div class="intro-sub">URBAN JAPAN</div><div class="intro-line"></div><button id="enter" class="slant">START ENGINE</button></div></div>
 <div id="menu" hidden>
  <header>
   <div class="logo it">HARUKI 1<small>URBAN JAPAN</small></div>
