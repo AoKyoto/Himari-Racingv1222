@@ -423,7 +423,7 @@ addEventListener('keyup',e=>{keys[e.code]=false});
 const away=()=>{keys={};if(screen==='race')setScreen('pause')};
 addEventListener('blur',away);document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
 $('nos').hidden=true;
-for(const [id,k] of [['tl','KeyA'],['tr','KeyD'],['ts','KeyS']]){const b=$(id);
+for(const [id,k] of [['tl','KeyA'],['tr','KeyD'],['ts','KeyS'],['tg','KeyW']]){const b=$(id);
  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}keys[k]=true});
  for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>keys[k]=false)}
 
