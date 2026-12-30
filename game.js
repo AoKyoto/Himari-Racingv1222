@@ -1,64 +1,54 @@
 "use strict";
 const $=id=>document.getElementById(id);
-const DS=2,CH=25,HALF=13,LAPS=2;
+const DS=2,CH=25,HALF=13;
 
-/* ---------- cars (original designs) ---------- */
+/* ---------- original GT race cars ---------- */
 const CARS=[
- {id:0,name:'Vesper GT',cls:'B',col:[.55,.6,.68],trim:[.1,.9,1],top:82,acc:30,han:21,boost:28,L:5,W:2.3,H:.9,nose:.25,can:.1,fin:.5,jets:2,metal:.95},
- {id:1,name:'Kitsune R',cls:'A',col:[.85,.09,.04],trim:[1,.7,.1],top:86,acc:33,han:23,boost:28,L:4.6,W:2.2,H:.85,nose:.12,can:-.1,fin:.9,jets:2,metal:.6},
- {id:2,name:'Koi Phantom',cls:'A',col:[.9,.9,.92],trim:[1,.25,.1],top:84,acc:31,han:26,boost:30,L:5.2,W:2,H:1.05,nose:.45,can:.3,fin:.35,jets:1,metal:.3},
- {id:3,name:'Ronin Wedge',cls:'S',col:[.03,.035,.05],trim:[1,.05,.5],top:92,acc:29,han:20,boost:34,L:5.3,W:2.6,H:.75,nose:.05,can:-.3,fin:.6,jets:4,metal:.8},
- {id:4,name:'Aurora Jet',cls:'S',col:[.25,.08,.6],trim:[.3,1,.6],top:90,acc:35,han:22,boost:31,L:5.6,W:2.1,H:.9,nose:.18,can:.2,fin:1.2,jets:3,metal:.85},
- {id:5,name:'Tempest V',cls:'S+',col:[.9,.55,.04],trim:[.2,.6,1],top:96,acc:36,han:24,boost:34,L:5.1,W:2.5,H:.95,nose:.15,can:0,fin:.75,jets:2,metal:.9}];
+ {id:0,name:'Apex 911R',brand:'German rear-engine GT inspiration',cls:'GT3',col:[.78,.8,.84],trim:[.92,.12,.08],top:82,acc:34,han:25,L:5.05,W:2.02,H:.82,can:.08,wing:1.12,metal:.9},
+ {id:1,name:'R8 Vanta',brand:'German quattro GT inspiration',cls:'GT3',col:[.72,.76,.8],trim:[.08,.72,.92],top:83,acc:33,han:26,L:5.1,W:2.04,H:.84,can:.02,wing:1.1,metal:.85},
+ {id:2,name:'M4 Kestrel',brand:'German inline-six GT inspiration',cls:'GT3',col:[.08,.12,.19],trim:[.92,.76,.18],top:81,acc:35,han:27,L:5.08,W:2.05,H:.86,can:-.02,wing:1.08,metal:.82},
+ {id:3,name:'488 Strada',brand:'Italian V8 GT inspiration',cls:'GT3',col:[.82,.035,.025],trim:[1,.82,.55],top:85,acc:36,han:24,L:5.0,W:2.03,H:.8,can:.05,wing:1.14,metal:.88},
+ {id:4,name:'Huracan Veloce',brand:'Italian V10 GT inspiration',cls:'GT3',col:[.82,.68,.025],trim:[.08,.08,.09],top:84,acc:37,han:23,L:5.12,W:2.06,H:.78,can:-.04,wing:1.2,metal:.9},
+ {id:5,name:'720S Apex',brand:'British mid-engine GT inspiration',cls:'GT3',col:[.08,.48,.42],trim:[.86,.9,.88],top:86,acc:36,han:26,L:5.02,W:2.01,H:.8,can:.03,wing:1.16,metal:.9},
+ {id:6,name:'AMG GT Blackline',brand:'German V8 GT inspiration',cls:'GT3',col:[.12,.14,.17],trim:[.88,.12,.08],top:83,acc:36,han:24,L:5.12,W:2.07,H:.84,can:-.02,wing:1.18,metal:.92},
+ {id:7,name:'NSX-R Kairo',brand:'Japanese hybrid GT inspiration',cls:'GT3',col:[.9,.9,.88],trim:[.78,.08,.06],top:82,acc:35,han:27,L:5.0,W:2.02,H:.81,can:.02,wing:1.1,metal:.86}
+];
 
-/* smooth a few cross sections into a flowing shell (Catmull-Rom) */
-function smooth(sec,n=7){const out=[],g=i=>sec[clamp(i,0,sec.length-1)];
- for(let i=0;i<sec.length-1;i++)for(let k=0;k<n;k++){const t=k/n,a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);
-  out.push([0,1,2,3,4].map(j=>{const p=a[j]||0,q=b[j]||0,r=c[j]||0,u=d[j]||0;return .5*(2*q+(r-p)*t+(2*p-5*q+4*r-u)*t*t+(3*q-p-3*r+u)*t*t*t)}))}
- out.push([0,1,2,3,4].map(j=>sec[sec.length-1][j]||0));return out}
+/* Sculpted GT silhouette: low wide body, real wheel arches, cockpit,
+   splitters, side aero, rear diffuser and a fixed competition wing. */
 function carMesh(c){
- const m=new Mesh(),L=c.L/2,W=c.W/2,H=c.H,paint=[c.metal,.2,0],dark=[.6,.42,0],rubber=[0,.75,0],chrome=[1,.16,0],glass=[1,.05,0],black=[.018,.022,.03],steel=[.55,.58,.64];
- const loft=(s,col,mat,p,seg=36)=>m.loft(smooth(s),col,mat,p,seg);
- /* body, carbon floor, cabin */
- loft([[-L,W*.74,.12,H*.66],[-L*.82,W*.93,0,H*.76],[-L*.55,W,-.04,H*.8],[-L*.12,W*.8,0,H*.66],[L*.3,W*.86,0,H*.6],[L*.6,W*.82,0,H*.47],[L*.86,W*.58,.04,H*.34],[L,W*Math.max(c.nose,.1),.1,H*.22]],c.col,paint,.62,44);
- loft([[-L*.98,W*.7,-.08,.14],[-L*.3,W*.9,-.12,.14],[L*.5,W*.85,-.1,.12],[L*.97,W*(c.nose+.12),-.02,.12]],black,dark,.35,20);
+ const m=new Mesh(),L=c.L/2,W=c.W/2,H=c.H,black=[.018,.024,.032],carbon=[.12,.14,.17],glass=[.025,.055,.075],steel=[.62,.67,.72],rubber=[.015,.02,.025],paint=[c.metal,.24,0];
+ const loft=(sec,col,mat,p,seg=36)=>m.loft(smooth(sec),col,mat,p,seg);
+ loft([[-L,W*.72,-.03,H*.52],[-L*.82,W*.96,-.02,H*.72],[-L*.48,W,0,H*.78],[0,W*.98,0,H*.72],[L*.48,W*.96,0,H*.62],[L*.82,W*.78,.02,H*.48],[L,W*.55,.04,H*.3]],c.col,paint,.72,48);
+ loft([[-L*.96,W*.72,-.1,.12],[0,W*.94,-.12,.12],[L*.96,W*.62,-.06,.1]],black,carbon,.35,24);
  const k=c.can*L;
- loft([[k-L*.56,W*.2,H*.56,H*.8],[k-L*.3,W*.46,H*.52,H*1.16],[k-L*.02,W*.5,H*.5,H*1.3],[k+L*.22,W*.43,H*.48,H*1.12],[k+L*.5,W*.2,H*.4,H*.6]],black,glass,.82);
- loft([[k-L*.3,W*.2,H*1.1,H*1.19],[k-L*.02,W*.27,H*1.23,H*1.33],[k+L*.14,W*.2,H*1.15,H*1.23]],c.col,paint,.8,20);
- for(const s of [-1,1]){
-  /* fenders over the folded hover wheels */
-  for(const [z,sc] of [[-L*.6,1.08],[L*.54,.95]]){
-   loft([[z-L*.3,W*.08,H*.2,H*.4,s*W*.94],[z-L*.14,W*.27*sc,H*.16,H*.76*sc,s*W*1.02],[z+L*.06,W*.28*sc,H*.16,H*.8*sc,s*W*1.03],[z+L*.28,W*.07,H*.18,H*.36,s*W*.94]],c.col,paint,.72,28);
-   const x=s*W*1.06,r=W*.27*sc;
-   m.torus(x,-.14,z,r,.13,black,rubber).torus(x,-.14,z,r*.62,.045,steel,chrome).disc(x,-.13,z,r*.6,steel,chrome).torus(x,-.24,z,r*.5,.035,c.trim,[0,.4,4]).disc(x,-.215,z,r*.2,c.trim,[0,.4,3]);
-   for(let i=0;i<6;i++){const a=i/6*TAU;m.box(x+Math.cos(a)*r*.36,-.135,z+Math.sin(a)*r*.36,.07,.05,.07,black,dark)}
+ loft([[k-L*.55,W*.2,H*.48,H*.65],[k-L*.3,W*.43,H*.52,H*1.08],[k-L*.02,W*.48,H*.5,H*1.18],[k+L*.22,W*.42,H*.45,H*1.08],[k+L*.48,W*.2,H*.35,H*.58]],glass,[.7,.08,0],.82,32);
+ loft([[k-L*.3,W*.2,H*1.02,H*1.1],[k-L*.02,W*.25,H*1.1,H*1.22],[k+L*.14,W*.2,H*1.02,H*1.12]],c.col,paint,.82,24);
+ for(const side of [-1,1]){
+  for(const [z,scale] of [[-L*.58,1],[L*.58,.96]]){
+   const x=side*W*.91,r=.31*scale;
+   m.torus(x,-.12,z,r,.13,black,rubber).torus(x,-.12,z,r*.68,.045,steel,[1,.18,0]);
+   m.disc(x,-.11,z,r*.58,steel,[1,.15,0]);
+   for(let j=0;j<5;j++){const a=j/5*TAU;m.box(x+Math.cos(a)*r*.28,-.105,z+Math.sin(a)*r*.28,.045,.045,.045,black,carbon)}
+   loft([[z-L*.22,W*.72,H*.24,H*.38,side*W*.94],[z-L*.1,W*.9,H*.2,H*.64,side*W*1.03],[z+L*.12,W*.9,H*.2,H*.64,side*W*1.03],[z+L*.22,W*.72,H*.24,H*.38,side*W*.94]],c.col,paint,.7,24);
   }
-  /* side skirt, light strip, door seam, intake, mirror */
-  loft([[-L*.34,W*.1,-.08,H*.3,s*W*.94],[0,W*.15,-.1,H*.34,s*W*.96],[L*.3,W*.08,-.06,H*.26,s*W*.92]],black,dark,.45,16);
-  m.box(s*W*1.1,H*.14,-L*.02,.03,.045,L*.62,c.trim,[0,.4,3.2]);
-  m.box(s*W*.868,H*.22,k-L*.16,.025,H*.36,.025,black,dark);
-  for(let i=0;i<3;i++)m.box(s*W*.88,H*(.26+i*.09),-L*.27,.07,.028,L*.11,black,dark);
-  m.box(s*W*.72,H*.78,k+L*.26,W*.22,.035,.05,black,dark);m.box(s*W*.86,H*.78,k+L*.26,W*.12,.11,.19,c.col,paint);
-  /* tail fins */
-  const x=s*W*.8,a=[x,H*.62,-L*.6],b=[x+s*c.fin*.25,H*.72+c.fin,-L*1.04],d=[x+s*c.fin*.25,H*.72+c.fin,-L*.84],e=[x,H*.55,-L*.96],o=v=>[v[0]+s*.07,v[1],v[2]];
-  m.quad(a,d,b,e,c.col,paint);m.quad(o(a),o(d),o(b),o(e),c.col,paint);m.quad(a,d,o(d),o(a),steel,chrome);m.quad(d,b,o(b),o(d),c.trim,[0,.4,3]);m.quad(b,e,o(e),o(b),black,dark);
-  /* headlamps: housing and lens */
-  m.box(s*W*.42,H*.3,L*.84,W*.34,.11,.2,black,dark);
-  for(let i=0;i<3;i++)m.box(s*W*(.32+i*.1),H*.33,L*.84+.11-i*.03,W*.07,.06,.03,[.9,.95,1],[0,.2,4]);
-  m.box(s*W*.62,H*.02,L*.93,W*.2,.09,.08,black,dark);
+  m.box(side*W*.98,H*.15,0,.09,.11,L*.66,black,carbon);
+  m.box(side*W*.92,H*.24,-L*.06,.08,.055,.2,c.col,paint);
+  for(let j=0;j<3;j++)m.box(side*W*.88,H*(.25+j*.075),-L*.24,.055,.025,L*.12,black,carbon);
+  m.box(side*W*.45,H*.31,L*.86,.28,.075,.16,black,carbon);
+  m.box(side*W*.45,H*.33,L*.92,.2,.045,.035,[.9,.96,1],[0,.1,3]);
  }
- /* front splitter, tail light bar, diffuser, engine deck */
- m.box(0,-.09,L*.94,W*(c.nose+.75),.045,L*.14,black,dark);
- m.box(0,H*.54,-L-.03,W*1.34,.075,.05,[1,.02,.04],[0,.3,3.6]);m.box(0,H*.44,-L-.02,W*1.4,.05,.05,steel,chrome);
- for(let i=-3;i<=3;i++){m.box(i*W*.17,-.1,-L*.95,.035,.17,L*.14,black,dark);if(i)m.box(i*W*.09,H*.77,-L*.66,.05,.03,L*.26,black,dark)}
- const jx=c.jets===1?[0]:c.jets===2?[-.4,.4]:c.jets===3?[-.46,0,.46]:[-.57,-.2,.2,.57],r=c.jets===1?.34:c.jets===4?.16:.22;
- for(const x of jx){const y=H*.27;m.tube(x*W,y,-L-.4,-L+.3,r*1.05,r*.8,steel,chrome,null,24);m.tube(x*W,y,-L-.46,-L-.38,r*.85,r*1.08,black,dark,c.trim,24);
-  for(let i=1;i<3;i++)m.tube(x*W,y,-L-.4+i*.16,-L-.36+i*.16,r*1.09,r*1.09,black,dark,null,24)}
- /* rear wing on stays */
- for(const s of [-1,1])m.box(s*W*.42,H*.7,-L*.86,.05,H*.34,.12,black,dark);
- m.box(0,H*1.04,-L*.88,W*1.6,.045,L*.15,black,dark);m.box(0,H*1.085,-L*.95,W*1.6,.02,.04,c.trim,[0,.4,2.5]);
- m.box(0,H*.62,L*.56,.09,.015,L*.42,c.trim,[0,.4,1.5]);
- return m}
+ m.box(0,-.12,L*.94,W*1.12,.06,.2,black,carbon);
+ m.box(0,H*.48,-L*.98,W*1.35,.06,.07,[.95,.025,.02],[0,.25,3.4]);
+ for(let j=-3;j<=3;j++)m.box(j*W*.16,-.12,-L*.93,.035,.16,.17,black,carbon);
+ for(const x of [-.62,.62])m.tube(x*W,H*.27,-L*1.04,-L*.92,.085,.085,steel,[1,.12,0],null,16);
+ for(const side of [-1,1])m.box(side*W*.42,H*.69,-L*.82,.055,H*.48,.13,black,carbon);
+ m.box(0,H*1.02,-L*.84,W*c.wing,.055,.2,black,carbon);
+ m.box(0,H*1.055,-L*.84,W*c.wing*.96,.025,.045,c.trim,[0,.4,2.8]);
+ m.box(0,H*.58,L*.52,W*.72,.025,L*.3,black,carbon);
+ for(let j=-2;j<=2;j++)m.box(j*W*.18,H*.59,L*.48,.025,.025,L*.22,c.trim,[0,.4,1.4]);
+ return m;
+}
 
 /* ---------- tracks ---------- */
 const col=(r,g,b)=>[r,g,b];
@@ -296,9 +286,9 @@ const PRESETS={low:{res:.65,dist:4,reflections:false,bloom:false,volumetric:fals
  ultra:{res:.88,dist:8,reflections:true,bloom:true,volumetric:true,grading:true}};
 const OPTIMIZED={res:.5,dist:3,reflections:false,bloom:false,volumetric:false,grading:false};
 const nav=(navigator.language||'en').slice(0,2);
-const cfg=Object.assign({lang:STR[nav]?nav:'en',quality:'high',optimize:false,showFps:false,sound:true,car:0,track:0},PRESETS.high,store.get('cfg',{}));
+const cfg=Object.assign({lang:STR[nav]?nav:'en',quality:'high',optimize:false,showFps:false,sound:true,car:0,track:0,laps:2},PRESETS.high,store.get('cfg',{}));
 if(!STR[cfg.lang])cfg.lang='en';
-cfg.car=clamp(cfg.car|0,0,5);cfg.track=clamp(cfg.track|0,0,4);
+cfg.car=clamp(cfg.car|0,0,CARS.length-1);cfg.track=clamp(cfg.track|0,0,4);cfg.laps=clamp(cfg.laps|0,1,6);
 const fx=()=>cfg.optimize?OPTIMIZED:cfg;
 const T=k=>STR[cfg.lang]?.[k]??STR.en[k]??k;
 const save=()=>store.set('cfg',cfg);
@@ -332,7 +322,7 @@ function newRace(){
   };
   return{id,s:slot.s,x:slot.x,vx:0,v:0,y:0,vy:0,air:false,airT:0,dur:1,barrel:0,roll:0,route:0,split:false,boost:0,done:0,lane:slot.x,ai};
  });
- race={t:-3.2,racers,nitro:.34,drift:false,finished:false,said:4,taken:{},wave:0,waveAt:null,pop:'',popT:0};camS=null;
+ race={t:-3.2,racers,nitro:.34,drift:false,finished:false,said:4,taken:{},wave:0,waveAt:null,pop:'',popT:0,laps:cfg.laps};camS=null;
 }
 const popup=k=>{race.pop=k;race.popT=1.6};
 function step(dt){
@@ -423,7 +413,7 @@ function step(dt){
   const lo=-HALF+1.6,hi=HALF-1.6;
   if(r.x<lo||r.x>hi){const to=clamp(r.x,lo,hi);r.v*=Math.abs(r.vx)>2?1-.45*dt:1;r.x+=(to-r.x)*Math.min(1,dt*9);r.vx=0}
   r.s+=r.v*dt;r.y=0;r.air=false;r.roll=0;
-  if(!r.done&&r.s>=L*LAPS){r.done=race.t;if(player)finish()}
+  if(!r.done&&r.s>=L*race.laps){r.done=race.t;if(player)finish()}
  });
 
  /* Light contact only: small bumps should not kill a car's entire run.
@@ -482,7 +472,7 @@ function menuUI(){
  $('menuTitle').textContent=T(onTrack?'selectTrack':'selectCar');
  $('menuSubtitle').textContent=T(onTrack?'trackHint':'carHint');
  $('selectionLabel').textContent=T(onTrack?'chooseTrack':'chooseCar');
- $('selectionCount').textContent=onTrack?'05 '+T('tracks').toUpperCase():'06 '+T('cars').toUpperCase();
+ $('selectionCount').textContent=onTrack?'05 '+T('tracks').toUpperCase():String(CARS.length).padStart(2,'0')+' '+T('cars').toUpperCase();
  $('stepPrompt').textContent=T(onTrack?'trackReady':'tapCar');
  $('backStep').hidden=!onTrack;
  $('backStep').textContent=T('backCars');
@@ -501,8 +491,8 @@ function menuUI(){
    ${stat('topSpeed',c.top,100)}${stat('accel',c.acc,40)}${stat('handling',c.han,30)}`;
  }else{
   $('info').innerHTML=`<div class="selection-kicker">${T('circuitLabel')} / 0${cfg.track+1}</div>
-   <div class="cls">${LAPS} LAPS · ${(paths[cfg.track].len*LAPS/1000).toFixed(1)} KM</div>
-   <h2>${track.name}</h2><p class="info-note">${T('trackDetails')}</p>
+   <div class="cls">${cfg.laps} LAPS · ${(paths[cfg.track].len*cfg.laps/1000).toFixed(1)} KM</div>
+   <h2>${track.name}</h2><p class="info-note">${T('trackDetails')}</p><label class="lap-choice"><span>RACE DISTANCE</span><select id="lapSelect" aria-label="Number of laps">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${cfg.laps===n?'selected':''}>${n} ${n===1?'LAP':'LAPS'}</option>`).join('')}</select></label>
    <div class="record-line"><span>${T('best')}</span><b>${bests[cfg.track]?fmt(bests[cfg.track]):'—'}</b></div>
    <div class="record-line"><span>${T('selectedCar')}</span><b>${c.name}</b></div>`;
  }
@@ -511,7 +501,7 @@ function menuUI(){
   const b=document.createElement('button'),selected=i===(onTrack?cfg.track:cfg.car);
   b.className='card'+(selected?' on':'')+' stage-in';b.setAttribute('aria-pressed',selected);
   if(onTrack){
-   b.innerHTML=`<span class="card-no">${T('circuitLabel').toUpperCase()} 0${i+1}</span><canvas width="200" height="76"></canvas><b>${o.name}</b><span>${(paths[i].len*LAPS/1000).toFixed(1)} KM · ${LAPS} LAPS</span>`;
+   b.innerHTML=`<span class="card-no">${T('circuitLabel').toUpperCase()} 0${i+1}</span><canvas width="200" height="76"></canvas><b>${o.name}</b><span>${(paths[i].len*cfg.laps/1000).toFixed(1)} KM · ${cfg.laps} LAPS</span>`;
    const x=b.querySelector('canvas').getContext('2d');mapPath(x,paths[i],200,76,5);
    x.strokeStyle=css(o.a);x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.stroke();
    x.strokeStyle='rgba(235,248,255,.6)';x.lineWidth=1.2;x.stroke();
@@ -529,6 +519,7 @@ function menuUI(){
 }
 function setScreen(s){screen=s;keys={};ui()}
 function go(){audio();newRace();setScreen('race')}
+ $('info').addEventListener('change',e=>{if(e.target.id==='lapSelect'){cfg.laps=clamp(+e.target.value,1,6);save();menuUI()}});
 const acts={resume:()=>{audio();setScreen('race')},restart:go,garage:()=>{race=null;tab='car';setScreen('menu')},psettings:()=>setScreen('psettings'),
  closeSet:()=>setScreen(screen==='psettings'?'pause':'menu')};
 $('panel').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)acts[a.dataset.a]()});
@@ -596,7 +587,7 @@ const sky=t=>({top:t.top,low:t.low,a:t.a,b:t.b,fog:t.fog,sun:t.sun||SUN,tint:t.t
 function hud(){
  const me=race.racers[0],c=CARS[me.id],L=world.path.len;
  $('pos').innerHTML=`${race.finished?race.place:rank()}<small>/6</small>`;
- $('lap').innerHTML=`${T('lap')} ${clamp(Math.floor(me.s/L)+1,1,LAPS)}/${LAPS} · ${fmt(Math.max(0,me.done||race.t))}`;
+ $('lap').innerHTML=`${T('lap')} ${clamp(Math.floor(me.s/L)+1,1,race.laps)}/${race.laps} · ${fmt(Math.max(0,me.done||race.t))}`;
  $('spd').innerHTML=`${Math.round(me.v*4)} <small>${T('speedUnit')}</small>`;
  $('nos').hidden=true;
  $('popup').textContent=race.popT>0?T(race.pop):'';
