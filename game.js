@@ -242,7 +242,7 @@ function buildGarage(){
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('skyway-'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('skyway-'+k,JSON.stringify(v))}catch(e){}}};
 const PRESETS={low:{res:.65,dist:4,reflections:false,bloom:false,volumetric:false,grading:true},
  medium:{res:.8,dist:5,reflections:false,bloom:true,volumetric:true,grading:true},
- high:{res:1,dist:7,reflections:true,bloom:true,volumetric:true,grading:true},
+ high:{res:.85,dist:7,reflections:false,bloom:true,volumetric:true,grading:true},
  ultra:{res:1,dist:10,reflections:true,bloom:true,volumetric:true,grading:true}};
 const OPTIMIZED={res:.5,dist:3,reflections:false,bloom:false,volumetric:false,grading:false};
 const nav=(navigator.language||'en').slice(0,2);
