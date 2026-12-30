@@ -63,11 +63,11 @@ function carMesh(c){
 /* ---------- tracks ---------- */
 const col=(r,g,b)=>[r,g,b];
 const TRACKS=[
- {name:'Tokyo · Shibuya Night',seed:11,R:400,w:[[3,.13],[5,.04]],a:col(1,.12,.52),b:col(.05,.78,1),top:col(.004,.008,.035),low:col(.13,.035,.2),fog:col(.055,.025,.12),wet:.85,tint:col(1.04,.98,1.1),sh:col(0,.005,.03),dens:1.25,tall:1.25},
- {name:'Osaka · Dotonbori Night',seed:23,R:330,w:[[2,.16],[4,.07]],a:col(1,.48,.08),b:col(.95,.08,.38),top:col(.018,.006,.025),low:col(.22,.055,.075),fog:col(.1,.03,.055),wet:1,tint:col(1.1,.99,.92),sh:col(.01,0,.025),dens:1.4,tall:.8},
- {name:'Sapporo · North Lights',seed:37,R:520,w:[[3,.09],[2,.08]],a:col(.12,.62,1),b:col(.18,1,.78),top:col(.004,.018,.045),low:col(.025,.12,.2),fog:col(.018,.06,.1),wet:.45,tint:col(.94,1.06,1.12),sh:col(0,.012,.025),dens:.9,tall:.95},
- {name:'Nagasaki · Old Port',seed:53,R:390,w:[[3,.11],[6,.025]],a:col(.95,.48,.18),b:col(.32,.66,.88),top:col(.34,.58,.78),low:col(.68,.77,.84),fog:col(.48,.59,.68),wet:.08,tint:col(1.04,1.02,.96),sh:col(.08,.09,.12),dens:.95,tall:.62,torii:true,traditional:true,day:true,sun:col(.55,.72,.95)},
- {name:'Kyoto · Higashiyama Day',seed:67,R:450,w:[[5,.065],[3,.05]],a:col(.95,.48,.18),b:col(.32,.58,.78),top:col(.38,.62,.82),low:col(.72,.8,.86),fog:col(.52,.62,.69),wet:.04,tint:col(1.05,1.03,.98),sh:col(.08,.09,.12),dens:1.05,tall:.58,torii:true,traditional:true,day:true,sun:col(.52,.7,.96)}];
+ {name:'Tokyo',seed:11,R:400,w:[[3,.13],[5,.04]],a:col(1,.12,.52),b:col(.05,.78,1),top:col(.004,.008,.035),low:col(.13,.035,.2),fog:col(.055,.025,.12),wet:.85,tint:col(1.04,.98,1.1),sh:col(0,.005,.03),dens:1.25,tall:1.25},
+ {name:'Osaka',seed:23,R:330,w:[[2,.16],[4,.07]],a:col(1,.48,.08),b:col(.95,.08,.38),top:col(.018,.006,.025),low:col(.22,.055,.075),fog:col(.1,.03,.055),wet:1,tint:col(1.1,.99,.92),sh:col(.01,0,.025),dens:1.4,tall:.8},
+ {name:'Sapporo',seed:37,R:520,w:[[3,.09],[2,.08]],a:col(.12,.62,1),b:col(.18,1,.78),top:col(.004,.018,.045),low:col(.025,.12,.2),fog:col(.018,.06,.1),wet:.45,tint:col(.94,1.06,1.12),sh:col(0,.012,.025),dens:.9,tall:.95},
+ {name:'Nagasaki',seed:53,R:390,w:[[3,.11],[6,.025]],a:col(.95,.48,.18),b:col(.32,.66,.88),top:col(.34,.58,.78),low:col(.68,.77,.84),fog:col(.48,.59,.68),wet:.08,tint:col(1.04,1.02,.96),sh:col(.08,.09,.12),dens:.95,tall:.62,torii:true,traditional:true,day:true,sun:col(.55,.72,.95)},
+ {name:'Kyoto',seed:67,R:450,w:[[5,.065],[3,.05]],a:col(.95,.48,.18),b:col(.32,.58,.78),top:col(.38,.62,.82),low:col(.72,.8,.86),fog:col(.52,.62,.69),wet:.04,tint:col(1.05,1.03,.98),sh:col(.08,.09,.12),dens:1.05,tall:.58,torii:true,traditional:true,day:true,sun:col(.52,.7,.96)}];
 const SUN=(()=>{const v=[.35,.27,.9],l=Math.hypot(...v);return v.map(x=>x/l)})();
 
 function buildPath(t){
@@ -248,7 +248,7 @@ const OPTIMIZED={res:.5,dist:3,reflections:false,bloom:false,volumetric:false,gr
 const nav=(navigator.language||'en').slice(0,2);
 const cfg=Object.assign({lang:STR[nav]?nav:'en',quality:'high',optimize:false,showFps:false,sound:true,car:0,track:0},PRESETS.high,store.get('cfg',{}));
 if(!STR[cfg.lang])cfg.lang='en';
-cfg.car=clamp(cfg.car|0,0,5);cfg.track=clamp(cfg.track|0,0,6);
+cfg.car=clamp(cfg.car|0,0,5);cfg.track=clamp(cfg.track|0,0,4);
 const fx=()=>cfg.optimize?OPTIMIZED:cfg;
 const T=k=>STR[cfg.lang][k];
 const save=()=>store.set('cfg',cfg);
@@ -262,7 +262,7 @@ function beep(f,d,v=.08){if(!ac||!cfg.sound)return;const o=ac.createOscillator()
  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
 
 /* ---------- race ---------- */
-let screen='menu',tab='car',race=null,keys={},time=0,camS=null;
+let screen='menu',tab='car',race=null,keys={},time=0,camS=null;\nlet started=false;
 function newRace(){
  buildWorld(cfg.track);const others=CARS.filter(c=>c.id!==cfg.car),lanes=[-8,0,8];
  const racers=[cfg.car,...others.map(c=>c.id)].map((id,i)=>{const slot=i===0?5:i-1;
@@ -391,7 +391,7 @@ $('lang').onchange=e=>{cfg.lang=e.target.value;save();ui()};
 $('opt').onclick=()=>{cfg.optimize=!cfg.optimize;save();ui()};
 $('openSet').onclick=()=>setScreen('settings');
 $('tabCar').onclick=()=>{tab='car';ui()};$('tabTrack').onclick=()=>{tab='track';ui()};
-$('race').onclick=go;$('pause').onclick=()=>{if(screen==='race')setScreen('pause')};
+$('enter').onclick=()=>{if(started)return;started=true;$('intro').hidden=true;setScreen('menu')};\n$('race').onclick=go;$('pause').onclick=()=>{if(screen==='race')setScreen('pause')};
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.code==='KeyL'){if(!e.repeat)useNitro();return}
@@ -423,7 +423,7 @@ function frame3d(dt){
  const back=at(w.path,me.s-11,me.x*.82),fwd=at(w.path,me.s+14,me.x*.7);
  const L=w.path.len,up=me.split&&me.route===1,floor=up?deckY(inSplit(w.splits,me.s,L),me.s,L):0,jump=me.y-floor;
  const want=[back.x,4.4+floor+jump*.55,back.z,fwd.x,1.3+floor+jump*.8,fwd.z];
- if(!camS)camS=want.slice();else{const k=1-Math.exp(-14*dt);camS=camS.map((v,i)=>v+(want[i]-v)*k)}
+ if(!camS)camS=want.slice();else{const k=1-Math.exp(-10*dt);camS=camS.map((v,i)=>v+(want[i]-v)*k)}
  const hover=i=>.95+Math.sin(time*3+i*1.7)*.08;
  const cars=race.racers.map((r,i)=>{const p=at(w.path,r.s,r.x),slide=(i===0&&race.drift?2.4:1);
   return{batch:carBatches[r.id],model:M.car(p.x,hover(i)+r.y,p.z,p.yaw-r.vx*.011*slide,clamp(r.vx*.013,-.35,.35)+r.roll,r.air?clamp(r.vy*.014,-.22,.22):0)}});
@@ -469,11 +469,11 @@ function boot(data){
  catch(e){$('err').hidden=false;$('err').textContent=T('noWebgl')+' ['+String(e.message||e).slice(0,400)+']';console.error(e);return}
  if(data&&data.race&&data.screen&&data.race.taken){cfg.car=data.car;cfg.track=data.track;race=data.race;buildWorld(cfg.track);screen=race.finished?'finish':'pause'}
  ui();
- let last=performance.now(),frames=0,acc=0,slow=0,autoDone=false;
+ let last=performance.now(),frames=0,acc=0,slow=0,autoDone=false,physics=0;
  function loop(now){
-  const raw=(now-last)/1000,dt=clamp(raw,0,.05);last=now;
+  const raw=Math.min((now-last)/1000,.1),dt=Math.min(raw,.033);last=now;
   if(screen!=='pause'&&screen!=='psettings')time+=dt;
-  if(race&&(screen==='race'||screen==='finish'))for(let rest=dt;rest>1e-4;rest-=1/60)step(Math.min(rest,1/60));
+  if(race&&(screen==='race'||screen==='finish')){physics=Math.min(physics+raw,.1);let ticks=0;while(physics>=1/60&&ticks<5){step(1/60);physics-=1/60;ticks++}}else physics=0;
   if(screen==='race'&&race.finished&&race.t-race.racers[0].done>1.2)setScreen('finish');
   if(humGain){const on=cfg.sound&&screen==='race'&&race;humGain.gain.value=on?.025:0;if(on)hum.frequency.value=55+race.racers[0].v*1.7}
   if(race&&world.ti!==cfg.track)buildWorld(cfg.track);
