@@ -2,20 +2,22 @@
 const LANGS={en:"English",es:"Español",pt:"Português",ja:"日本語",ko:"한국어",zh:"中文"};
 const STR={
  "en": {
-  "tagline": "Urban Japan · 3D street racing",
   "tagline": "Six cars. Five circuits. Your call.",
   "selectCar": "CHOOSE YOUR CAR",
   "selectTrack": "PICK YOUR CIRCUIT",
-  "carHint": "Find your machine. Next stop: the starting grid.",
-  "trackHint": "Choose a circuit and get ready to line up.",
+  "carHint": "Pick your car. Then choose a circuit.",
+  "trackHint": "Pick a circuit and get ready to race.",
   "chooseCar": "THE LINE-UP",
   "chooseTrack": "CIRCUITS",
-  "tapCar": "Pick a car to move on to the circuits.",
-  "trackReady": "Choose your track, then hit the grid.",
+  "tapCar": "Select a car to continue.",
+  "trackReady": "Choose your circuit, then start the race.",
   "backCars": "CHANGE CAR",
-  "carDetails": "Built for the circuit. Pick the one that feels right.",
-  "trackDetails": "Two laps. Six drivers. One place at the front.",
+  "carDetails": "Choose the car you want to take to the grid.",
+  "trackDetails": "Two laps. Six cars. Time to race.",
   "selectedCar": "YOUR CAR",
+  "garageLabel": "GARAGE",
+  "circuitLabel": "CIRCUIT",
+  "selectedMark": "SELECTED",
   "settings": "Settings",
   "cars": "Cars",
   "tracks": "Tracks",
@@ -65,7 +67,6 @@ const STR={
   "fpsUnit": "FPS"
  },
  "es": {
-  "tagline": "Japón urbano · Carreras 3D",
   "tagline": "Seis coches. Cinco circuitos. Tú decides.",
   "selectCar": "ELIGE TU COCHE",
   "selectTrack": "ELIGE EL CIRCUITO",
@@ -79,6 +80,9 @@ const STR={
   "carDetails": "Hecho para el circuito. Elige el que te guste.",
   "trackDetails": "Dos vueltas. Seis pilotos. Un sitio en cabeza.",
   "selectedCar": "TU COCHE",
+  "garageLabel": "GARAGE",
+  "circuitLabel": "CIRCUITO",
+  "selectedMark": "ELEGIDO",
   "settings": "Ajustes",
   "cars": "Autos",
   "tracks": "Pistas",
@@ -128,7 +132,6 @@ const STR={
   "fpsUnit": "FPS"
  },
  "pt": {
-  "tagline": "Japão urbano · Corrida 3D",
   "tagline": "Seis carros. Cinco pistas. Você escolhe.",
   "selectCar": "ESCOLHA SEU CARRO",
   "selectTrack": "ESCOLHA A PISTA",
@@ -142,6 +145,9 @@ const STR={
   "carDetails": "Feito para a pista. Escolha o seu favorito.",
   "trackDetails": "Duas voltas. Seis pilotos. Um lugar na frente.",
   "selectedCar": "SEU CARRO",
+  "garageLabel": "GARAGEM",
+  "circuitLabel": "PISTA",
+  "selectedMark": "SELECIONADO",
   "settings": "Ajustes",
   "cars": "Carros",
   "tracks": "Pistas",
@@ -191,7 +197,6 @@ const STR={
   "fpsUnit": "FPS"
  },
  "ja": {
-  "tagline": "アーバンジャパン · 3Dストリートレース",
   "tagline": "6台のマシン、5つのサーキット。",
   "selectCar": "マシンを選ぶ",
   "selectTrack": "サーキットを選ぶ",
@@ -205,6 +210,9 @@ const STR={
   "carDetails": "サーキット向けのマシン。好みの一台を選ぼう。",
   "trackDetails": "2周。6台。先頭を目指せ。",
   "selectedCar": "選択中のマシン",
+  "garageLabel": "ガレージ",
+  "circuitLabel": "サーキット",
+  "selectedMark": "選択中",
   "settings": "設定",
   "cars": "マシン",
   "tracks": "コース",
@@ -254,7 +262,6 @@ const STR={
   "fpsUnit": "FPS"
  },
  "ko": {
-  "tagline": "어반 재팬 · 3D 스트리트 레이싱",
   "tagline": "6대의 머신, 5개의 서킷.",
   "selectCar": "차량 선택",
   "selectTrack": "서킷 선택",
@@ -268,6 +275,9 @@ const STR={
   "carDetails": "서킷 주행을 위한 머신입니다. 마음에 드는 차를 고르세요.",
   "trackDetails": "2바퀴. 6명의 드라이버. 선두를 노리세요.",
   "selectedCar": "선택한 차량",
+  "garageLabel": "차고",
+  "circuitLabel": "서킷",
+  "selectedMark": "선택됨",
   "settings": "설정",
   "cars": "차량",
   "tracks": "트랙",
@@ -317,7 +327,6 @@ const STR={
   "fpsUnit": "FPS"
  },
  "zh": {
-  "tagline": "日本都市 · 3D街头竞速",
   "tagline": "六辆赛车，五条赛道。",
   "selectCar": "选择你的赛车",
   "selectTrack": "选择赛道",
@@ -331,6 +340,9 @@ const STR={
   "carDetails": "为赛道而生。选一辆你喜欢的。",
   "trackDetails": "两圈。六位车手。争夺领先位置。",
   "selectedCar": "当前赛车",
+  "garageLabel": "车库",
+  "circuitLabel": "赛道",
+  "selectedMark": "已选择",
   "settings": "设置",
   "cars": "赛车",
   "tracks": "赛道",
