@@ -113,7 +113,7 @@ table{width:100%;border-collapse:collapse;margin:8px 0}td{padding:4px}tr.me{back
 @media(prefers-reduced-motion:reduce){.pixel-field i{animation:none}}
 
 
-#studioSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at center,#f8fff5 0%,#e9f6e4 55%,#d5ead0 100%);animation:studioFade 2.8s ease forwards}
+#studioSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at center,#f8fff5 0%,#e9f6e4 55%,#d5ead0 100%);animation:studioFade 4s ease forwards}
 #studioSplash[hidden]{display:none}
 .studio-splash-inner{width:min(820px,90vw);text-align:center;animation:studioLogoIn .8s cubic-bezier(.2,.8,.2,1) both}
 #studioSplash .studio-mark{width:min(620px,82vw);margin:0 auto 12px;filter:drop-shadow(0 8px 0 #1e562622);animation:studioPixelIn .9s steps(8,end) both}
@@ -123,7 +123,7 @@ table{width:100%;border-collapse:collapse;margin:8px 0}td{padding:4px}tr.me{back
 @keyframes studioLogoIn{from{opacity:0;transform:scale(.82);filter:blur(8px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
 @keyframes studioPixelIn{0%{clip-path:inset(50% 50% 50% 50%)}100%{clip-path:inset(0)}}
 @keyframes studioLoad{from{transform:translateX(-130%)}to{transform:translateX(330%)}}
-@keyframes studioFade{0%,78%{opacity:1}100%{opacity:0;visibility:hidden;pointer-events:none}}
+@keyframes studioFade{0%,88%{opacity:1}100%{opacity:0;visibility:hidden;pointer-events:none}}
 
 </style>
 </head>
