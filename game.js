@@ -361,7 +361,8 @@ function step(dt){
  };
 
  race.racers.forEach((r,i)=>{
-  const c=CARS[r.id],here=at(path,r.s,0),player=i===0&&!r.done;
+  if(r.done)return;
+  const c=CARS[r.id],here=at(path,r.s,0),player=i===0;
   let steer=0,throttle=0,brake=0;
 
   /* AI drivers look for a clear lane instead of following a fixed rail.
