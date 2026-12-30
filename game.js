@@ -262,7 +262,8 @@ function beep(f,d,v=.08){if(!ac||!cfg.sound)return;const o=ac.createOscillator()
  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
 
 /* ---------- race ---------- */
-let screen='menu',tab='car',race=null,keys={},time=0,camS=null;\nlet started=false;
+let screen='menu',tab='car',race=null,keys={},time=0,camS=null;
+let started=false;
 function newRace(){
  buildWorld(cfg.track);const others=CARS.filter(c=>c.id!==cfg.car),lanes=[-8,0,8];
  const racers=[cfg.car,...others.map(c=>c.id)].map((id,i)=>{const slot=i===0?5:i-1;
@@ -391,7 +392,8 @@ $('lang').onchange=e=>{cfg.lang=e.target.value;save();ui()};
 $('opt').onclick=()=>{cfg.optimize=!cfg.optimize;save();ui()};
 $('openSet').onclick=()=>setScreen('settings');
 $('tabCar').onclick=()=>{tab='car';ui()};$('tabTrack').onclick=()=>{tab='track';ui()};
-$('enter').onclick=()=>{if(started)return;started=true;$('intro').hidden=true;setScreen('menu')};\n$('race').onclick=go;$('pause').onclick=()=>{if(screen==='race')setScreen('pause')};
+$('enter').onclick=()=>{if(started)return;started=true;$('intro').hidden=true;setScreen('menu')};
+$('race').onclick=go;$('pause').onclick=()=>{if(screen==='race')setScreen('pause')};
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.code==='KeyL'){if(!e.repeat)useNitro();return}
