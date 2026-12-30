@@ -154,7 +154,15 @@ const SUN=(()=>{const v=[.35,.27,.9],l=Math.hypot(...v);return v.map(x=>x/l)})()
    Coordinates are normalized; each route is scaled by its track's R value. */
 const CIRCUITS={
  Tokyo:[
-  [0,0],[.42,.24],[.72,.30],[.91,.22],[.96,.04],[.90,-.10],[.77,-.11],[.70,-.02],[.78,.08],[.91,.04],[.98,-.12],[.94,-.34],[.78,-.49],[.58,-.48],[.48,-.39],[.47,-.25],[.38,-.20],[.25,-.30],[.10,-.28],[-.08,-.18],[-.22,-.02],[-.25,.20],[-.18,.37],[-.02,.42],[.08,.56],[.03,.72],[-.12,.75],[-.17,.58],[-.28,.50],[-.48,.47],[-.58,.30],[-.56,.08],[-.43,-.02],[-.28,-.10],[-.16,-.02],[-.10,.08],[-.04,.06]
+  /* New purpose-built circuit: the first section is the long start/finish
+     straight, followed by a tight eastern complex, a fast upper sweep and
+     a broad western hairpin. It is not a street-road trace. */
+  [-.62,.38],[-.32,.38],[-.02,.38],[.28,.38],[.58,.38],
+  [.76,.34],[.88,.20],[.88,.02],[.76,-.08],[.62,-.05],
+  [.53,.06],[.42,.08],[.32,0],[.34,-.14],[.48,-.22],
+  [.68,-.23],[.82,-.31],[.82,-.47],[.68,-.55],[.50,-.50],
+  [.32,-.40],[.10,-.33],[-.12,-.28],[-.34,-.20],
+  [-.48,-.08],[-.52,.10],[-.44,.26],[-.28,.34]
  ],
  Kyoto:[
   [0,0],[-.20,-.17],[-.28,-.36],[-.20,-.54],[-.02,-.58],[.08,-.48],[.04,-.34],[.20,-.32],[.43,-.36],[.60,-.30],[.68,-.14],[.56,-.02],[.62,.12],[.76,.25],[.78,.48],[.65,.62],[.48,.65],[.35,.52],[.22,.42],[.02,.43],[-.18,.49],[-.40,.43],[-.53,.26],[-.52,.06],[-.40,-.02],[-.26,.02],[-.12,.08],[-.02,.03]
@@ -203,15 +211,20 @@ function buildPath(t){
     The score checks curvature on both sides so the grid is not placed just
     before a corner or on a short straight fragment. */
  let start=0,bestScore=Infinity;
- const radius=Math.max(4,Math.round(55/step)),stride=2;
- for(let i=0;i<N;i++){
-  let totalK=0,peakK=0,count=0;
-  for(let o=-radius;o<=radius;o+=stride){
-   const k=Math.abs(pts[(i+o+N)%N].k);
-   totalK+=k;peakK=Math.max(peakK,k);count++;
+ /* Tokyo's control points deliberately begin on its long main straight.
+    Keep that exact start/finish location; other circuits still auto-select
+    their safest long straight. */
+ if(t.name!=='Tokyo'){
+  const radius=Math.max(4,Math.round(55/step)),stride=2;
+  for(let i=0;i<N;i++){
+   let totalK=0,peakK=0,count=0;
+   for(let o=-radius;o<=radius;o+=stride){
+    const k=Math.abs(pts[(i+o+N)%N].k);
+    totalK+=k;peakK=Math.max(peakK,k);count++;
+   }
+   const score=totalK/count+peakK*.22;
+   if(score<bestScore){bestScore=score;start=i}
   }
-  const score=totalK/count+peakK*.22;
-  if(score<bestScore){bestScore=score;start=i}
  }
  const ordered=pts.slice(start).concat(pts.slice(0,start));
  return{pts:ordered,N,step,len:total,start}}
