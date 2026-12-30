@@ -405,10 +405,10 @@ function newRace(){
  const racers=ids.map((id,i)=>{
   const slot=grid[i],ai=i===0?null:{
    homeLane:slot.x,
-   pace:.93+Math.random()*.14,
-   accel:.9+Math.random()*.2,
-   corner:.94+Math.random()*.12,
-   aggression:.7+Math.random()*.65
+   pace:1.015+Math.random()*.045,
+   accel:1.08+Math.random()*.12,
+   corner:1.04+Math.random()*.12,
+   aggression:.72+Math.random()*.62
   };
   return{id,s:slot.s,x:slot.x,vx:0,v:0,y:0,vy:0,air:false,airT:0,dur:1,barrel:0,roll:0,route:0,split:false,boost:0,done:0,lane:slot.x,ai};
  });
@@ -424,8 +424,11 @@ function step(dt){
 
  const chooseAiLane=r=>{
   const candidates=[-8,0,8];let choice=r.lane,best=Infinity;
+  const cornerAhead=Math.abs(at(path,r.s+42,0).k);
   for(const lane of candidates){
-   let score=Math.abs(lane-r.ai.homeLane)*.18+Math.abs(lane-r.lane)*.1;
+   let score=Math.abs(lane-r.ai.homeLane)*.12+Math.abs(lane-r.lane)*.22;
+   /* Avoid abrupt lane swaps in fast corners; settle the car before turn-in. */
+   score+=Math.abs(lane-r.x)*cornerAhead*2.2;
    for(const other of race.racers){
     if(other===r||other.done)continue;
     const gap=((other.s-r.s)%L+L)%L;
@@ -467,37 +470,41 @@ function step(dt){
    if(gap>7&&gap<34&&Math.abs(other.x-r.x)<5.2){drafting=true;break}
   }
   if(drafting)maxSpeed*=1.035;
-  const lateralAccel=29*(c.han/24)*(player?1:r.ai.corner);
-  const brakingPower=64*(player?1:r.ai.accel);
+  const lateralAccel=player?31*(c.han/24):39*(c.han/24)*r.ai.corner;
+  const brakingPower=player?64:74*r.ai.accel;
   let targetSpeed=maxSpeed;
-  for(let ahead=0;ahead<=210;ahead+=12){
-   const q=at(path,r.s+ahead,0);
-   const curveSpeed=Math.sqrt(lateralAccel/Math.max(Math.abs(q.k),.00008));
-   const reachable=Math.sqrt(curveSpeed*curveSpeed+2*brakingPower*Math.max(0,ahead-8));
+  /* Sample the full approach to a bend. A wider look-ahead and a small
+     safety margin stop the AI from arriving at the apex too hot. */
+  for(let ahead=0;ahead<=270;ahead+=9){
+   const q=at(path,r.s+ahead,0),curvature=Math.abs(q.k);
+   const curveSpeed=Math.sqrt(lateralAccel/Math.max(curvature,.00006));
+   const distance=Math.max(0,ahead-5);
+   const reachable=Math.sqrt(curveSpeed*curveSpeed+2*brakingPower*distance);
    targetSpeed=Math.min(targetSpeed,reachable);
   }
 
   if(!player){
-   throttle=r.v<targetSpeed-1.2?1:0;
-   brake=0;
+   const speedError=targetSpeed-r.v;
+   throttle=speedError>-.4?1:0;
+   brake=speedError< -1.5?1:0;
   }else if(brake){
    throttle=0;
   }
-  /* Corner-speed planning is an AI aid, not a hidden speed limiter for the
-     player. The driver controls the throttle and brake; on a straight, full
-     throttle can use the car's full top speed. */
-  const automaticBrake=!player&&r.v>targetSpeed+1.1;
-  const braking=!!brake||automaticBrake;
-  const engine=throttle?c.acc*(player?1.12:r.ai.accel)*(drafting?1.08:1):0;
-  const engineDrag=throttle?0:(brake?0:(automaticBrake?0:1.7));
-  const brakeRate=braking?c.acc*(brake?2.15:1.75):0;
+  /* AI now brakes progressively before the corner and accelerates promptly
+     on exit, while the player's throttle remains fully manual. */
+  const automaticBrake=!player&&brake;
+  const braking=!!brake;
+  const engine=throttle?c.acc*(player?1.12:r.ai.accel)*(drafting?1.1:1):0;
+  const engineDrag=throttle?0:(brake?0:1.0);
+  const brakeRate=braking?c.acc*(player?2.15:1.9):0;
   r.v=clamp(r.v+(engine-engineDrag-brakeRate)*dt,0,maxSpeed);
 
-  /* Steering changes the car's lateral path without the old exaggerated
-     curve-force term that pushed cars sideways and made them feel sluggish. */
-  const grip=clamp((c.han/(1+r.v*.018))*(player?1:r.ai.corner),.48,1.2);
-  const lateralDemand=steer*grip*17-here.k*r.v*r.v*.03;
-  const lateralLimit=clamp(22/(1+r.v*.01),8,22);
+  /* Keep the car tracking a smooth racing line. The curvature feed-forward
+     balances the lateral velocity needed to follow the bend instead of
+     letting the car drift outward at every turn. */
+  const grip=clamp((c.han/(1+r.v*.014))*(player?1:r.ai.corner),.52,1.3);
+  const lateralDemand=steer*grip*18-here.k*r.v*r.v*.055;
+  const lateralLimit=clamp(25/(1+r.v*.008),9,25);
   const want=clamp(lateralDemand,-lateralLimit,lateralLimit);
   r.vx+=(want-r.vx)*(1-Math.exp(-(braking?5.8:4.4)*dt));r.x+=r.vx*dt;
   const lo=-HALF+1.6,hi=HALF-1.6;
