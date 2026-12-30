@@ -40,7 +40,7 @@ class Mesh{
     for(let i=0;i<seg;i++)this.tri(m,R[j][i],R[j][(i+1)%seg],col,mat,[0,0,dir])}
   return this}
  /* ring lying flat (hover unit) */
- torus(x,y,z,R,r,col,mat,n=28,k=10){const p=(i,j)=>{const a=i/n*TAU,b=j/k*TAU;return[[x+Math.cos(a)*(R+Math.cos(b)*r),y+Math.sin(b)*r,z+Math.sin(a)*(R+Math.cos(b)*r)],[Math.cos(a)*Math.cos(b),Math.sin(b),Math.sin(a)*Math.cos(b)]]};
+ torus(x,y,z,R,r,col,mat,n=28,k=10){const p=(i,j)=>{const a=i/n*TAU,b=j/k*TAU;return[[x+Math.sin(b)*r,y+Math.cos(a)*(R+Math.cos(b)*r),z+Math.sin(a)*(R+Math.cos(b)*r)],[Math.sin(b),Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b)]]};
   for(let i=0;i<n;i++)for(let j=0;j<k;j++)for(const [u,v] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]]){const q=p(u,v);this.vert(q[0],q[1],[0,0],col,mat)}return this}
  disc(x,y,z,r,col,mat,n=24){for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU;this.tri([x,y,z],[x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],col,mat,[0,1,0])}return this}
  /* tube along z */
