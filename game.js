@@ -466,22 +466,63 @@ function mapPath(ctx,path,w,h,pad){const xs=path.pts.map(p=>p.x),zs=path.pts.map
  ctx.beginPath();path.pts.forEach((p,i)=>i?ctx.lineTo(...f(p.x,p.z)):ctx.moveTo(...f(p.x,p.z)));ctx.closePath();return f}
 const paths=TRACKS.map(buildPath),css=c=>`rgb(${c.map(v=>Math.round(Math.pow(v,.45)*255))})`;
 function menuUI(){
- $('tabCar').classList.toggle('on',tab==='car');$('tabTrack').classList.toggle('on',tab==='track');
- const c=CARS[cfg.car],bar=(k,v)=>`<div class="stat"><span>${T(k)}</span><div class="bar"><i style="width:${v}%"></i></div></div>`;
- const bests=store.get('best',{});
- $('info').innerHTML=`<div class="cls it">${TRACKS[cfg.track].name}${bests[cfg.track]?' · '+T('best')+' '+fmt(bests[cfg.track]):''}</div><h2 class="it">${c.name}</h2><div class="cls it">CLASS ${c.cls}</div>`+
-  bar('topSpeed',c.top)+bar('accel',(c.acc-20)*5.6)+bar('handling',(c.han-14)*7.5)+bar('boost',(c.boost-18)*5.6);
+ const onTrack=tab==='track',c=CARS[cfg.car],track=TRACKS[cfg.track],bests=store.get('best',{});
+ $('stepCar').classList.toggle('active',!onTrack);
+ $('stepTrack').classList.toggle('active',onTrack);
+ $('stepTrack').classList.toggle('visited',onTrack);
+ $('menu').classList.toggle('track-step',onTrack);
+ $('menuEyebrow').textContent=onTrack?'02 / CIRCUIT':'01 / GARAGE';
+ $('menuTitle').textContent=T(onTrack?'selectTrack':'selectCar');
+ $('menuSubtitle').textContent=T(onTrack?'trackHint':'carHint');
+ $('selectionLabel').textContent=T(onTrack?'chooseTrack':'chooseCar');
+ $('selectionCount').textContent=onTrack?'05 CIRCUITS':'06 MACHINES';
+ $('stepPrompt').textContent=T(onTrack?'trackReady':'tapCar');
+ $('backStep').hidden=!onTrack;
+ $('backStep').textContent=T('backCars');
+ $('race').hidden=!onTrack;
+ $('race').textContent=T('race');
+ const stat=(k,v,max)=>`<div class="spec-row"><div class="spec-head"><span>${T(k)}</span><b>${Math.round(v/max*100)}%</b></div><div class="meter"><i style="width:${clamp(v/max*100,0,100)}%"></i></div></div>`;
+ if(!onTrack){
+  $('info').innerHTML=`<div class="selection-kicker">GARAGE / 0${cfg.car+1}</div>
+   <div class="cls">CLASS ${c.cls}</div><h2>${c.name}</h2>
+   <p class="info-note">${T('carDetails')}</p>
+   <div class="garage-specs">
+    <div class="garage-spec"><strong>${Math.round(c.top*4)}</strong><span>KM/H</span></div>
+    <div class="garage-spec"><strong>${c.acc}</strong><span>${T('accel')}</span></div>
+    <div class="garage-spec"><strong>${c.han}</strong><span>${T('handling')}</span></div>
+   </div>
+   ${stat('topSpeed',c.top,100)}${stat('accel',c.acc,40)}${stat('handling',c.han,30)}`;
+ }else{
+  $('info').innerHTML=`<div class="selection-kicker">CIRCUIT / 0${cfg.track+1}</div>
+   <div class="cls">${LAPS} LAPS · ${(paths[cfg.track].len*LAPS/1000).toFixed(1)} KM</div>
+   <h2>${track.name}</h2><p class="info-note">${T('trackDetails')}</p>
+   <div class="record-line"><span>${T('best')}</span><b>${bests[cfg.track]?fmt(bests[cfg.track]):'—'}</b></div>
+   <div class="record-line"><span>${T('selectedCar')}</span><b>${c.name}</b></div>`;
+ }
  const list=$('list'),keep=list.scrollLeft;list.innerHTML='';
- (tab==='car'?CARS:TRACKS).forEach((o,i)=>{const b=document.createElement('button'),on=i===(tab==='car'?cfg.car:cfg.track);b.className='card slant'+(on?' on':'');b.setAttribute('aria-pressed',on);
-  if(tab==='car')b.innerHTML=`<b class="it">${o.name}</b><span>CLASS ${o.cls} · ${Math.round(o.top*4)} km/h</span>`;
-  else{b.innerHTML=`<canvas width="200" height="70"></canvas><b class="it">${o.name}</b><span>${(paths[i].len*LAPS/1000).toFixed(1)} km</span>`;
-   const x=b.querySelector('canvas').getContext('2d');mapPath(x,paths[i],200,70,5);x.strokeStyle=css(o.a);x.lineWidth=4;x.stroke()}
-  b.onclick=()=>{cfg[tab==='car'?'car':'track']=i;save();ui()};list.appendChild(b)});
+ (onTrack?TRACKS:CARS).forEach((o,i)=>{
+  const b=document.createElement('button'),selected=i===(onTrack?cfg.track:cfg.car);
+  b.className='card'+(selected?' on':'')+' stage-in';b.setAttribute('aria-pressed',selected);
+  if(onTrack){
+   b.innerHTML=`<span class="card-no">CIRCUIT 0${i+1}</span><canvas width="200" height="76"></canvas><b>${o.name}</b><span>${(paths[i].len*LAPS/1000).toFixed(1)} KM · ${LAPS} LAPS</span>`;
+   const x=b.querySelector('canvas').getContext('2d');mapPath(x,paths[i],200,76,5);
+   x.strokeStyle=css(o.a);x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.stroke();
+   x.strokeStyle='rgba(235,248,255,.6)';x.lineWidth=1.2;x.stroke();
+  }else{
+   b.innerHTML=`<span class="card-no">MACHINE 0${i+1}</span><b>${o.name}</b><span>CLASS ${o.cls} · ${Math.round(o.top*4)} KM/H</span>`;
+  }
+  if(selected){const mark=document.createElement('span');mark.className='card-selected';mark.textContent='SELECTED';b.appendChild(mark)}
+  b.onclick=()=>{
+   if(onTrack){cfg.track=i;save();ui()}
+   else{cfg.car=i;save();tab='track';ui()}
+  };
+  list.appendChild(b);
+ });
  list.scrollLeft=keep;
 }
 function setScreen(s){screen=s;keys={};ui()}
 function go(){audio();newRace();setScreen('race')}
-const acts={resume:()=>{audio();setScreen('race')},restart:go,garage:()=>{race=null;setScreen('menu')},psettings:()=>setScreen('psettings'),
+const acts={resume:()=>{audio();setScreen('race')},restart:go,garage:()=>{race=null;tab='car';setScreen('menu')},psettings:()=>setScreen('psettings'),
  closeSet:()=>setScreen(screen==='psettings'?'pause':'menu')};
 $('panel').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)acts[a.dataset.a]()});
 $('panel').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const el=e.target;
@@ -491,7 +532,7 @@ for(const [k,n] of Object.entries(LANGS))$('lang').add(new Option(n,k));
 $('lang').onchange=e=>{cfg.lang=e.target.value;save();ui()};
 $('opt').onclick=()=>{cfg.optimize=!cfg.optimize;save();ui()};
 $('openSet').onclick=()=>setScreen('settings');
-$('tabCar').onclick=()=>{tab='car';ui()};$('tabTrack').onclick=()=>{tab='track';ui()};
+$('backStep').onclick=()=>{tab='car';ui()};
 $('enter').onclick=()=>{if(started)return;started=true;$('intro').hidden=true;setScreen('menu')};
 $('race').onclick=go;$('pause').onclick=()=>{if(screen==='race')setScreen('pause')};
 addEventListener('keydown',e=>{
