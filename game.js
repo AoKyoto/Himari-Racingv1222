@@ -63,12 +63,12 @@ function carMesh(c){
 /* ---------- tracks ---------- */
 const col=(r,g,b)=>[r,g,b];
 const TRACKS=[
- {name:'Shinjuku Skyline',seed:11,R:400,w:[[3,.13],[5,.04]],a:col(1,.08,.55),b:col(.05,.8,1),top:col(.004,.006,.04),low:col(.12,.03,.2),fog:col(.055,.02,.11),wet:.8,tint:col(1.04,.97,1.08),sh:col(0,.005,.03),dens:1,tall:1},
- {name:'Dotonbori Canal Run',seed:23,R:330,w:[[2,.16],[4,.07]],a:col(1,.45,.05),b:col(.9,.05,.35),top:col(.02,.004,.03),low:col(.22,.05,.06),fog:col(.1,.028,.045),wet:1,tint:col(1.1,.98,.9),sh:col(.01,0,.025),dens:1.3,tall:.6},
- {name:'Harbor Skyway',seed:37,R:520,w:[[3,.09],[2,.08]],a:col(.05,.5,1),b:col(.1,1,.7),top:col(.002,.012,.035),low:col(.02,.1,.18),fog:col(.012,.05,.085),wet:.6,tint:col(.93,1.04,1.1),sh:col(0,.012,.025),dens:.6,tall:.8},
+ {name:'Tokyo · Shibuya Night',seed:11,R:400,w:[[3,.13],[5,.04]],a:col(1,.12,.52),b:col(.05,.78,1),top:col(.004,.008,.035),low:col(.13,.035,.2),fog:col(.055,.025,.12),wet:.85,tint:col(1.04,.98,1.1),sh:col(0,.005,.03),dens:1.25,tall:1.25},
+ {name:'Osaka · Dotonbori Night',seed:23,R:330,w:[[2,.16],[4,.07]],a:col(1,.48,.08),b:col(.95,.08,.38),top:col(.018,.006,.025),low:col(.22,.055,.075),fog:col(.1,.03,.055),wet:1,tint:col(1.1,.99,.92),sh:col(.01,0,.025),dens:1.4,tall:.8},
+ {name:'Sapporo · North Lights',seed:37,R:520,w:[[3,.09],[2,.08]],a:col(.12,.62,1),b:col(.18,1,.78),top:col(.004,.018,.045),low:col(.025,.12,.2),fog:col(.018,.06,.1),wet:.45,tint:col(.94,1.06,1.12),sh:col(0,.012,.025),dens:.9,tall:.95},
  {name:'Akiba Voltage',seed:41,R:370,w:[[4,.1],[2,.06]],a:col(.3,1,.15),b:col(.6,.1,1),top:col(.006,.012,.02),low:col(.07,.1,.13),fog:col(.025,.04,.055),wet:.5,tint:col(.97,1.07,1),sh:col(.012,0,.028),dens:1.4,tall:.85},
- {name:'Sakura Gate Loop',seed:53,R:390,w:[[3,.11],[6,.025]],a:col(1,.22,.42),b:col(1,.55,.75),top:col(.02,.008,.06),low:col(.3,.08,.19),fog:col(.12,.04,.095),wet:.7,tint:col(1.08,.96,1.04),sh:col(.012,0,.02),dens:.8,tall:.7,torii:true},
- {name:'Umeda Megatowers',seed:67,R:450,w:[[5,.065],[3,.05]],a:col(1,.75,.1),b:col(.1,.4,1),top:col(.002,.003,.015),low:col(.05,.05,.14),fog:col(.022,.025,.065),wet:.9,tint:col(1.06,1,.96),sh:col(0,.004,.035),dens:1.1,tall:1.8},
+ {name:'Nagasaki · Old Port',seed:53,R:390,w:[[3,.11],[6,.025]],a:col(.95,.48,.18),b:col(.32,.66,.88),top:col(.34,.58,.78),low:col(.68,.77,.84),fog:col(.48,.59,.68),wet:.08,tint:col(1.04,1.02,.96),sh:col(.08,.09,.12),dens:.95,tall:.62,torii:true,traditional:true,day:true,sun:col(.55,.72,.95)},
+ {name:'Kyoto · Higashiyama Day',seed:67,R:450,w:[[5,.065],[3,.05]],a:col(.95,.48,.18),b:col(.32,.58,.78),top:col(.38,.62,.82),low:col(.72,.8,.86),fog:col(.52,.62,.69),wet:.04,tint:col(1.05,1.03,.98),sh:col(.08,.09,.12),dens:1.05,tall:.58,torii:true,traditional:true,day:true,sun:col(.52,.7,.96)},
  {name:'Crimson Expressway',seed:79,R:560,w:[[2,.13],[5,.035]],a:col(1,.03,.05),b:col(1,.3,.02),top:col(.035,0,.008),low:col(.28,.025,.015),fog:col(.11,.012,.014),wet:.4,tint:col(1.12,.94,.9),sh:col(0,.008,.018),dens:.9,tall:1.1}];
 const SUN=(()=>{const v=[.35,.27,.9],l=Math.hypot(...v);return v.map(x=>x/l)})();
 
@@ -143,6 +143,18 @@ function building(out,rand,t,x,z,yaw,w,d,h,row){
    detail.push(item(at2,y+1,[1.5+rand()*2,1+rand()*1.5,1.5+rand()*2],yaw,trim,1,rand(),.7));
    if(i===0&&rand()<.45)out.round.push(item(at2,y+2,[2.6,3,2.6],yaw,[.2,.17,.15],1,rand(),.4,1))}
   if(rand()<.4){const m=6+rand()*12;detail.push(item(q,y,[.3,m,.3],yaw,trim,1,0,.8));detail.push(item(q,y+m,[.55,.55,.55],yaw,[1,.05,.05],2,seed,5))}
+ }
+ if(t.traditional){
+  /* compact timber-and-tile roof silhouettes around the old-town districts */
+  const roof=[.28,.22,.16],baseH=Math.max(10,h*.42),levels=3;
+  for(let k=0;k<levels;k++){
+   const yy=baseH+k*4.2,ww=w*(1-k*.17)+3,dd=d*(1-k*.17)+3;
+   detail.push(item(q,yy,[ww,.55,dd],yaw,[.24,.075,.045],1,seed,.55));
+   detail.push(item(q,yy+.58,[ww*.92,.22,dd*.92],yaw,[.48,.29,.13],1,seed,.7));
+  }
+  if(!row&&rand()<.45){
+   for(const side of [-1,1])detail.push(item({x:x+Math.cos(yaw)*side*(w*.34),z:z-Math.sin(yaw)*side*(w*.34)},0,[.34,baseH,.34],yaw,[.27,.12,.07],1,seed,.35));
+  }
  }
 }
 /* the track is split into blocks of CH points; only nearby blocks are drawn */
@@ -307,7 +319,7 @@ function step(dt){
   if(!r.air)for(const q of w.ramps){if(!!q.up!==up||Math.abs(r.x-q.x)>(q.barrel?3.3:4))continue;
    const d=((r.s-q.s)%L+L)%L,d0=((before-q.s)%L+L)%L;
    if(d<RAMP)lift=(d/RAMP)**2*2.1;
-   else if(d0<RAMP&&d<RAMP+15){r.air=true;r.airT=0;r.vy=11+r.v*.05;r.y=base+2.1;r.barrel=q.barrel;r.dur=2*r.vy/26+.05;if(!i)beep(330,.3)}}
+   else if(d0<RAMP&&d<RAMP+15){r.air=true;r.airT=0;r.vy=(q.barrel?13.2:11)+r.v*(q.barrel?.055:.05);r.y=base+(q.barrel?2.8:2.1);r.barrel=q.barrel;r.dur=q.barrel?Math.max(1.35,2*r.vy/26+.2):2*r.vy/26+.05;if(!i)beep(330,.3)}}
   if(r.air){r.airT+=dt;r.vy-=26*dt;r.y+=r.vy*dt;r.roll=r.barrel*TAU*(u=>u*u*(3-2*u))(clamp(r.airT/(r.dur*.92),0,1));
    if(r.y<=base&&r.vy<0){r.air=false;r.y=base;r.roll=0;
     if(!i){race.nitro=Math.min(1,race.nitro+(r.barrel?.45:.15));popup(r.barrel?'barrel':'jump');beep(r.barrel?990:700,.3)}r.barrel=0}
@@ -433,7 +445,7 @@ function frame3d(dt){
   cones:q.volumetric?near(1,d,'cones'):[],cars,reflect:q.reflections,bloom:q.bloom,rays:q.volumetric&&q.bloom,grade:q.grading,wet:w.t.wet,half:HALF});
  R.free(fl);R.free(bt);
 }
-const sky=t=>({top:t.top,low:t.low,a:t.a,b:t.b,fog:t.fog,sun:SUN,tint:t.tint,shadow:t.sh});
+const sky=t=>({top:t.top,low:t.low,a:t.a,b:t.b,fog:t.fog,sun:t.sun||SUN,tint:t.tint,shadow:t.sh});
 function hud(){
  const me=race.racers[0],c=CARS[me.id],L=world.path.len;
  $('pos').innerHTML=`${race.finished?race.place:rank()}<small>/6</small>`;
