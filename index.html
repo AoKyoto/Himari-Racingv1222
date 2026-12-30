@@ -76,6 +76,7 @@ table{width:100%;border-collapse:collapse;margin:8px 0}td{padding:4px}tr.me{back
 @media(max-width:700px) and (orientation:portrait){#info{top:150px;bottom:auto}}
 @media(max-height:480px){#info{display:none}.card canvas{display:none}}
 
+#intro[hidden]{display:none!important}
 #intro{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,#173c72 0%,#07122f 48%,#02040e 100%);isolation:isolate}
 #intro:before{content:"";position:absolute;inset:-30%;background:repeating-linear-gradient(112deg,transparent 0 8%,#20dfff0b 8.1% 8.3%,transparent 8.4% 16%);transform:translateX(-35%);animation:introRush 2.2s ease-out both}
 #intro:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#02040ee8);pointer-events:none}
