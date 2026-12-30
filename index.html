@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Neon Skyway (Copy)</title>
+<title>Haruki 1: Urban Japan</title>
 <meta name="claude:search" content="Neon Skyway is a 3D hover car arcade racing game in a neon cyber city. You pick one of six floating cars and seven tracks, steer with A and D, drift with S, fire nitro with L, take split routes and barrel-roll ramps and race five rivals. It has reflections, glow, six languages and performance settings.">
 <style>
 :root{--y:#ffe21f;--p:#ff2e93;--c:#22e4ff;--n:#0b0f2e}
@@ -21,7 +21,17 @@ button{cursor:pointer;border:0;background:none}
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;background:linear-gradient(#04051acc,#0000 25%,#0000 55%,#04051aee)}
 #menu>*{pointer-events:auto}
 header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:8px;flex-wrap:wrap}
-.logo{font-size:30px;text-shadow:3px 3px 0 var(--p)}.logo small{display:block;font-size:11px;color:var(--c);text-shadow:none}
+.logo{font-size:clamp(25px,3vw,36px);font-weight:950;letter-spacing:.055em;text-shadow:0 0 18px #22e4ff66,3px 3px 0 #ff2e93}.logo small{display:block;margin-top:3px;font-size:10px;font-weight:800;letter-spacing:.32em;color:var(--c);text-shadow:0 0 12px #22e4ff88}
+body{font-family:Inter,"Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:.015em}
+.btn,.go,.card,.panel{backdrop-filter:blur(12px)}
+.btn{font-weight:800;letter-spacing:.075em}
+.go{font-weight:950;letter-spacing:.12em;text-shadow:0 1px 0 #fff8;box-shadow:0 8px 28px #ffe21f30}
+#info{backdrop-filter:blur(16px);border:1px solid #ffffff20;border-left:4px solid var(--y);box-shadow:0 18px 48px #0005}
+.card{border:1px solid #ffffff16;border-bottom:3px solid transparent;border-radius:5px;box-shadow:0 8px 24px #0003}
+.card.on{border-bottom-color:var(--y);box-shadow:0 10px 28px #ff2e9330}
+.hb{backdrop-filter:blur(14px);border:1px solid #ffffff18}
+.panel{border:1px solid #ffffff24;border-top:4px solid var(--p);border-radius:8px;box-shadow:0 24px 80px #0009}
+#popup{font-weight:950;letter-spacing:.07em;text-shadow:0 3px 0 #ff2e93,0 0 24px #22e4ff88}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 select{background:#1c2358;border:1px solid #ffffff44;padding:7px 8px;border-radius:4px}
 #info{position:fixed;left:16px;top:96px;width:250px;background:#0b0f2ed0;padding:14px 26px 14px 18px;border-left:4px solid var(--y);pointer-events:none}
@@ -71,7 +81,7 @@ table{width:100%;border-collapse:collapse;margin:8px 0}td{padding:4px}tr.me{back
 <canvas id="gl" aria-label="3D race view"></canvas>
 <div id="menu" hidden>
  <header>
-  <div class="logo it">Neon Skyway<small data-t="tagline"></small></div>
+  <div class="logo it">HARUKI 1<small>URBAN JAPAN</small></div>
   <div class="row"><select id="lang" aria-label="Language"></select><button class="btn slant it" id="opt"></button><button class="btn slant it" id="openSet" data-t="settings"></button></div>
  </header>
  <div id="info"></div>
