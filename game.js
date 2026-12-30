@@ -47,6 +47,26 @@ function carMesh(c){
  m.box(0,H*1.055,-L*.84,W*c.wing*.96,.025,.045,c.trim,[0,.4,2.8]);
  m.box(0,H*.58,L*.52,W*.72,.025,L*.3,black,carbon);
  for(let j=-2;j<=2;j++)m.box(j*W*.18,H*.59,L*.48,.025,.025,L*.22,c.trim,[0,.4,1.4]);
+ /* Unique GT nose package: low splitter, central grille, brake ducts and
+    slim LED lamps. No manufacturer badges or copied brand marks. */
+ m.box(0,H*.19,L*.985,W*1.13,.075,.22,black,carbon);
+ m.box(0,H*.36,L*.985,W*.48,.12,.055,[.025,.03,.04],carbon);
+ for(const side of [-1,1]){
+  m.box(side*W*.36,H*.43,L*.91,W*.22,.09,.12,black,carbon);
+  m.box(side*W*.36,H*.48,L*.925,W*.2,.035,.045,[.78,.9,1],[1,.12,2.4]);
+  m.box(side*W*.78,H*.27,L*.88,.11,.16,.22,black,carbon);
+  m.box(side*W*.78,H*.32,L*.895,.035,.06,.12,c.trim,[0,.4,2.2]);
+  /* Mirror stalk and aerodynamic canard */
+  m.box(side*W*.91,H*.78,L*.18,.13,.055,.32,black,carbon);
+  m.box(side*W*1.02,H*.8,L*.2,.2,.1,.25,c.col,paint);
+  m.box(side*W*.96,H*.2,L*.72,.34,.055,.38,black,carbon);
+  /* Rear-quarter cooling outlet and sill aero */
+  for(let j=0;j<3;j++)m.box(side*W*.88,H*(.46+j*.065),-L*.28,.045,.022,.23,black,carbon);
+ }
+ /* Two visible wing pylons and a raised roof intake complete the GT silhouette. */
+ for(const side of [-1,1])m.box(side*W*.48,H*.86,-L*.82,.07,H*.35,.09,black,carbon);
+ m.box(0,H*1.13,-L*.08,W*.28,.12,.38,black,carbon);
+ m.box(0,H*1.2,-L*.08,W*.18,.035,.22,c.trim,[0,.35,1.5]);
  return m;
 }
 
@@ -308,10 +328,10 @@ function newRace(){
  buildWorld(cfg.track);
  const opponents=CARS.filter(c=>c.id!==cfg.car).map(c=>c.id);
  for(let i=opponents.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opponents[i],opponents[j]]=[opponents[j],opponents[i]]}
- /* Three cars on the front row, three on the second. The player starts in
-    the front-center slot rather than being placed behind the whole field. */
+ /* Eight selectable cars, six starters: five rivals are drawn for each race.
+    The two-row grid stays complete and every driver gets a valid slot. */
  const grid=[{s:-6,x:0},{s:-6,x:-8},{s:-6,x:8},{s:-15,x:-8},{s:-15,x:0},{s:-15,x:8}];
- const ids=[cfg.car,...opponents];
+ const ids=[cfg.car,...opponents.slice(0,5)];
  const racers=ids.map((id,i)=>{
   const slot=grid[i],ai=i===0?null:{
    homeLane:slot.x,
