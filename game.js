@@ -4,14 +4,14 @@ const DS=2,CH=25,HALF=13;
 
 /* ---------- original GT race cars ---------- */
 const CARS=[
- {id:0,name:'Apex 911R',brand:'German rear-engine GT inspiration',cls:'GT3',col:[.78,.8,.84],trim:[.92,.12,.08],top:82,acc:34,han:25,L:5.05,W:2.02,H:.82,can:.08,wing:1.12,metal:.9},
- {id:1,name:'R8 Vanta',brand:'German quattro GT inspiration',cls:'GT3',col:[.72,.76,.8],trim:[.08,.72,.92],top:83,acc:33,han:26,L:5.1,W:2.04,H:.84,can:.02,wing:1.1,metal:.85},
- {id:2,name:'M4 Kestrel',brand:'German inline-six GT inspiration',cls:'GT3',col:[.08,.12,.19],trim:[.92,.76,.18],top:81,acc:35,han:27,L:5.08,W:2.05,H:.86,can:-.02,wing:1.08,metal:.82},
- {id:3,name:'488 Strada',brand:'Italian V8 GT inspiration',cls:'GT3',col:[.82,.035,.025],trim:[1,.82,.55],top:85,acc:36,han:24,L:5.0,W:2.03,H:.8,can:.05,wing:1.14,metal:.88},
- {id:4,name:'Huracan Veloce',brand:'Italian V10 GT inspiration',cls:'GT3',col:[.82,.68,.025],trim:[.08,.08,.09],top:84,acc:37,han:23,L:5.12,W:2.06,H:.78,can:-.04,wing:1.2,metal:.9},
- {id:5,name:'720S Apex',brand:'British mid-engine GT inspiration',cls:'GT3',col:[.08,.48,.42],trim:[.86,.9,.88],top:86,acc:36,han:26,L:5.02,W:2.01,H:.8,can:.03,wing:1.16,metal:.9},
- {id:6,name:'AMG GT Blackline',brand:'German V8 GT inspiration',cls:'GT3',col:[.12,.14,.17],trim:[.88,.12,.08],top:83,acc:36,han:24,L:5.12,W:2.07,H:.84,can:-.02,wing:1.18,metal:.92},
- {id:7,name:'NSX-R Kairo',brand:'Japanese hybrid GT inspiration',cls:'GT3',col:[.9,.9,.88],trim:[.78,.08,.06],top:82,acc:35,han:27,L:5.0,W:2.02,H:.81,can:.02,wing:1.1,metal:.86}
+ {id:0,name:'Apex R9',brand:'German rear-engine GT inspiration',cls:'GT3',col:[.78,.8,.84],trim:[.92,.12,.08],top:82,acc:34,han:25,L:5.05,W:2.02,H:.82,can:.08,wing:1.12,metal:.9},
+ {id:1,name:'Vanta RS',brand:'German all-wheel-drive GT inspiration',cls:'GT3',col:[.72,.76,.8],trim:[.08,.72,.92],top:83,acc:33,han:26,L:5.1,W:2.04,H:.84,can:.02,wing:1.1,metal:.85},
+ {id:2,name:'Kestrel M',brand:'German front-engine inline-six GT inspiration',cls:'GT3',col:[.08,.12,.19],trim:[.92,.76,.18],top:81,acc:35,han:27,L:5.08,W:2.05,H:.86,can:-.02,wing:1.08,metal:.82},
+ {id:3,name:'Strada 488',brand:'Italian mid-engine V8 GT inspiration',cls:'GT3',col:[.82,.035,.025],trim:[1,.82,.55],top:85,acc:36,han:24,L:5.0,W:2.03,H:.8,can:.05,wing:1.14,metal:.88},
+ {id:4,name:'Veloce HX',brand:'Italian angular V10 GT inspiration',cls:'GT3',col:[.82,.68,.025],trim:[.08,.08,.09],top:84,acc:37,han:23,L:5.12,W:2.06,H:.78,can:-.04,wing:1.2,metal:.9},
+ {id:5,name:'Aero 720',brand:'British lightweight mid-engine GT inspiration',cls:'GT3',col:[.08,.48,.42],trim:[.86,.9,.88],top:86,acc:36,han:26,L:5.02,W:2.01,H:.8,can:.03,wing:1.16,metal:.9},
+ {id:6,name:'Blackline GT',brand:'German V8 grand-touring GT inspiration',cls:'GT3',col:[.12,.14,.17],trim:[.88,.12,.08],top:83,acc:36,han:24,L:5.12,W:2.07,H:.84,can:-.02,wing:1.18,metal:.92},
+ {id:7,name:'Kairo NSX',brand:'Japanese hybrid GT inspiration',cls:'GT3',col:[.9,.9,.88],trim:[.78,.08,.06],top:82,acc:35,han:27,L:5.0,W:2.02,H:.81,can:.02,wing:1.1,metal:.86}
 ];
 
 /* Sculpted GT silhouette: low wide body, real wheel arches, cockpit,
