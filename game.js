@@ -17,80 +17,126 @@ const CARS=[
 /* Sculpted GT silhouette: low wide body, real wheel arches, cockpit,
    splitters, side aero, rear diffuser and a fixed competition wing. */
 function carMesh(c){
- const m=new Mesh(),L=c.L/2,W=c.W/2,H=c.H,black=[.018,.024,.032],carbon=[.12,.14,.17],glass=[.025,.055,.075],steel=[.62,.67,.72],rubber=[.015,.02,.025],paint=[c.metal,.24,0];
- const loft=(sec,col,mat,p,seg=36)=>m.loft(sec,col,mat,p,seg);
- loft([[-L,W*.72,-.03,H*.52],[-L*.82,W*.96,-.02,H*.72],[-L*.48,W,0,H*.78],[0,W*.98,0,H*.72],[L*.48,W*.96,0,H*.62],[L*.82,W*.78,.02,H*.48],[L,W*.55,.04,H*.3]],c.col,paint,.72,48);
- loft([[-L*.96,W*.72,-.1,.12],[0,W*.94,-.12,.12],[L*.96,W*.62,-.06,.1]],black,carbon,.35,24);
- const k=c.can*L;
- loft([[k-L*.55,W*.2,H*.48,H*.65],[k-L*.3,W*.43,H*.52,H*1.08],[k-L*.02,W*.48,H*.5,H*1.18],[k+L*.22,W*.42,H*.45,H*1.08],[k+L*.48,W*.2,H*.35,H*.58]],glass,[.7,.08,0],.82,32);
- loft([[k-L*.3,W*.2,H*1.02,H*1.1],[k-L*.02,W*.25,H*1.1,H*1.22],[k+L*.14,W*.2,H*1.02,H*1.12]],c.col,paint,.82,24);
+ const m=new Mesh(),L=c.L/2,W=c.W/2,H=c.H;
+ const black=[.012,.018,.025],carbon=[.1,.12,.15],glass=[.018,.045,.062],steel=[.58,.64,.7],rubber=[.012,.016,.021],paint=[c.metal,.24,0];
+ /* Each entry changes the actual proportions and body architecture. */
+ const P=[
+  {cab:.02,front:.49,rear:.48,cw:.43,rise:1.2,nose:.74,tail:.68,wing:1.12,wh:.98,roof:.18,hood:.62,deck:.56,style:0},
+  {cab:.1,front:.52,rear:.47,cw:.46,rise:1.13,nose:.78,tail:.74,wing:1.08,wh:.94,roof:.24,hood:.6,deck:.55,style:1},
+  {cab:-.13,front:.48,rear:.51,cw:.45,rise:1.16,nose:.82,tail:.7,wing:1.16,wh:.96,roof:.2,hood:.7,deck:.52,style:2},
+  {cab:.04,front:.43,rear:.49,cw:.4,rise:1.22,nose:.68,tail:.72,wing:1.2,wh:1.02,roof:.16,hood:.57,deck:.58,style:3},
+  {cab:.13,front:.46,rear:.45,cw:.37,rise:1.12,nose:.62,tail:.8,wing:1.24,wh:1.04,roof:.12,hood:.55,deck:.54,style:4},
+  {cab:.02,front:.42,rear:.48,cw:.39,rise:1.19,nose:.7,tail:.66,wing:1.18,wh:.99,roof:.15,hood:.59,deck:.57,style:5},
+  {cab:-.08,front:.5,rear:.5,cw:.47,rise:1.15,nose:.8,tail:.78,wing:1.1,wh:.92,roof:.22,hood:.68,deck:.61,style:6},
+  {cab:.04,front:.45,rear:.46,cw:.41,rise:1.18,nose:.72,tail:.7,wing:1.14,wh:.98,roof:.17,hood:.6,deck:.56,style:7}
+ ][c.id] || {cab:0,front:.48,rear:.48,cw:.43,rise:1.16,nose:.74,tail:.7,wing:1.14,wh:.98,roof:.18,hood:.62,deck:.56,style:0};
+ const zf=L, zr=-L, cx=P.cab*L;
+ const loft=(sec,col,mat,p=.72,seg=40)=>m.loft(sec,col,mat,p,seg);
+ /* Individually tapered front, shoulders and rear haunches. */
+ loft([
+  [zr,W*P.tail,-.02,H*.42],[zr*.78,W*.94,-.01,H*.7],
+  [-L*.38,W*(.91+P.rear*.12),0,H*.79],
+  [0,W*(.94+P.front*.08),0,H*.73],
+  [L*.4,W*(.88+P.front*.1),0,H*.65],
+  [L*.78,W*P.nose,-.01,H*.49],[zf,W*.55,-.04,H*.29]
+ ],c.col,paint,.7,56);
+ loft([[zr*1.01,W*.72,-.14,.08],[0,W*.98,-.14,.08],[zf*1.02,W*.66,-.12,.08]],black,carbon,.42,28);
+ /* Cabin position, length, width and roof height differ per car. */
+ const a=cx-L*P.front,b=cx+L*P.rear,roof=H*P.rise;
+ loft([[a,W*.2,H*.46,H*.57],[a+L*.13,W*P.cw,H*.5,roof*.88],
+  [cx,W*P.cw*1.04,H*.51,roof],[b-L*.12,W*P.cw*.9,H*.43,roof*.88],
+  [b,W*.18,H*.34,H*.56]],glass,.7? [0.7,.08,0]:[.7,.08,0],.82,40);
+ /* Roof panel and central roof spine. */
+ loft([[cx-L*.18,W*.2,roof*.91,roof*.98],[cx,W*.24,roof*.94,roof*1.04],[cx+L*.12,W*.18,roof*.9,roof*.98]],c.col,paint,.8,28);
+ m.box(0,roof*.91,cx,W*.035,.025,L*.42,black,carbon);
+ /* Wheel sets: distinct wheelbase and wider front/rear arches. */
+ const frontZ=L*.58, rearZ=-L*.58;
  for(const side of [-1,1]){
-  for(const [z,scale] of [[-L*.58,1],[L*.58,.96]]){
-   const x=side*W*.91,r=.31*scale;
-   m.torus(x,-.12,z,r,.13,black,rubber).torus(x,-.12,z,r*.68,.045,steel,[1,.18,0]);
+  for(const [z,scale] of [[frontZ,.96],[rearZ,1.04]]){
+   const x=side*W*.94,r=.31*scale;
+   m.torus(x,-.12,z,r,.13,black,rubber);
+   m.torus(x,-.12,z,r*.69,.045,steel,[1,.18,0]);
    m.disc(x,-.11,z,r*.58,steel,[1,.15,0]);
-   /* Multi-spoke forged wheel, hub and visible racing brake hardware. */
-   m.disc(x,-.105,z,r*.19,[.08,.09,.11],carbon);
-   for(let j=0;j<10;j++){const a=j/10*TAU;
-    m.box(x+Math.cos(a)*r*.38,-.105,z+Math.sin(a)*r*.38,.045,.045,.23,steel,[.9,.16,0]);
+   for(let j=0;j<10;j++){const q=j/10*TAU;
+    m.box(x+Math.cos(q)*r*.38,-.105,z+Math.sin(q)*r*.38,.043,.043,.22,steel,[.9,.16,0]);
    }
-   m.box(x-side*.18,-.1,z+r*.24,.09,.18,.3,c.trim,[0,.5,1.2]);
-   loft([[z-L*.22,W*.72,H*.24,H*.38,side*W*.94],[z-L*.1,W*.9,H*.2,H*.64,side*W*1.03],[z+L*.12,W*.9,H*.2,H*.64,side*W*1.03],[z+L*.22,W*.72,H*.24,H*.38,side*W*.94]],c.col,paint,.7,32);
-   /* GT wheel-arch lip and sculpted fender highlight. */
-   m.tube(side*W*.99,H*.38,z-L*.28,z+L*.28,.055,.055,c.trim,[0,.45,1.1],null,20);
+   m.disc(x,-.105,z,r*.16,[.07,.08,.1],carbon);
+   /* Raised fender shoulders vary with each model. */
+   loft([[z-L*.2,W*.7,H*.23,H*.39,side*W*.94],
+    [z-L*.1,W*.91,H*.2,H*(.57+P.roof*.15),side*W*1.02],
+    [z+L*.12,W*.9,H*.2,H*(.57+P.roof*.15),side*W*1.02],
+    [z+L*.21,W*.7,H*.23,H*.39,side*W*.94]],c.col,paint,.68,32);
+   m.tube(side*W*1.0,H*.4,z-L*.25,z+L*.25,.045,.045,c.trim,[0,.45,1.1],null,18);
   }
-  m.box(side*W*.98,H*.15,0,.09,.11,L*.66,black,carbon);
-  m.box(side*W*.92,H*.24,-L*.06,.08,.055,.2,c.col,paint);
-  for(let j=0;j<3;j++)m.box(side*W*.88,H*(.25+j*.075),-L*.24,.055,.025,L*.12,black,carbon);
-  m.box(side*W*.45,H*.31,L*.86,.28,.075,.16,black,carbon);
-  m.box(side*W*.45,H*.33,L*.92,.2,.045,.035,[.9,.96,1],[0,.1,3]);
+  /* Side sill, intake and mirror geometry. */
+  m.box(side*W*.94,H*.17,0,.1,.12,L*.68,black,carbon);
+  m.box(side*W*.91,H*.28,-L*.1,.09,.07,.35,c.trim,[0,.45,1.2]);
+  for(let j=0;j<3+(c.id%3);j++)m.box(side*W*.88,H*(.3+j*.055),-L*.25,.045,.025,.15,black,carbon);
+  m.box(side*W*.52,H*.74,cx-L*.05,.16,.07,.28,black,carbon);
+  m.box(side*W*.61,H*.76,cx-L*.04,.17,.1,.2,c.col,paint);
  }
- m.box(0,-.12,L*.94,W*1.12,.06,.2,black,carbon);
- m.box(0,H*.48,-L*.98,W*1.35,.06,.07,[.95,.025,.02],[0,.25,3.4]);
- for(let j=-3;j<=3;j++)m.box(j*W*.16,-.12,-L*.93,.035,.16,.17,black,carbon);
- for(const x of [-.62,.62])m.tube(x*W,H*.27,-L*1.04,-L*.92,.085,.085,steel,[1,.12,0],null,16);
- for(const side of [-1,1])m.box(side*W*.42,H*.69,-L*.82,.055,H*.48,.13,black,carbon);
- m.box(0,H*1.02,-L*.84,W*c.wing,.055,.2,black,carbon);
- m.box(0,H*1.055,-L*.84,W*c.wing*.96,.025,.045,c.trim,[0,.4,2.8]);
- m.box(0,H*.58,L*.52,W*.72,.025,L*.3,black,carbon);
- for(let j=-2;j<=2;j++)m.box(j*W*.18,H*.59,L*.48,.025,.025,L*.22,c.trim,[0,.4,1.4]);
- /* Unique GT nose package: low splitter, central grille, brake ducts and
-    slim LED lamps. No manufacturer badges or copied brand marks. */
- m.box(0,H*.19,L*.985,W*1.13,.075,.22,black,carbon);
- m.box(0,H*.36,L*.985,W*.48,.12,.055,[.025,.03,.04],carbon);
- /* Splitter fences, front brake ducts and layered GT grille. */
- for(const x of [-.34,0,.34])m.box(x*W,H*.22,L*1.02,.055,.12,.26,black,carbon);
- for(let j=-4;j<=4;j++)m.box(j*W*.065,H*.37,L*1.018,.025,.055,.035,steel,[.45,.2,0]);
+ /* Model-specific nose architecture: different splitter, grille and lamp signatures. */
+ const noseZ=L*1.005;
+ m.box(0,H*.18,noseZ,W*(1.08+P.nose*.08),.065,.22,black,carbon);
+ if(c.id===0 || c.id===7){
+  m.box(0,H*.34,noseZ,W*.56,.13,.06,black,carbon);
+  for(let j=-5;j<=5;j++)m.box(j*W*.052,H*.34,noseZ+.035,.018,.065,.025,steel,[.4,.2,0]);
+ }else if(c.id===1 || c.id===6){
+  m.box(0,H*.32,noseZ,W*.78,.17,.07,black,carbon);
+  m.box(0,H*.4,noseZ+.035,W*.68,.035,.025,steel,[.3,.2,0]);
+ }else if(c.id===2){
+  m.box(0,H*.34,noseZ,W*.5,.12,.06,black,carbon);
+  for(const side of [-1,1])m.box(side*W*.42,H*.34,noseZ,W*.22,.12,.07,black,carbon);
+ }else if(c.id===3 || c.id===5){
+  m.box(0,H*.28,noseZ,W*.9,.055,.2,black,carbon);
+  for(const side of [-1,1])m.box(side*W*.38,H*.39,noseZ,W*.24,.06,.05,steel,[.7,.1,1.5]);
+ }else{
+  m.box(0,H*.3,noseZ,W*.68,.14,.06,black,carbon);
+  m.box(0,H*.4,noseZ+.025,W*.34,.045,.03,c.trim,[0,.4,1.8]);
+ }
  for(const side of [-1,1]){
-  m.box(side*W*.36,H*.43,L*.91,W*.22,.09,.12,black,carbon);
-  m.box(side*W*.36,H*.48,L*.925,W*.2,.035,.045,[.78,.9,1],[1,.12,2.4]);
-  /* Layered headlamp lenses and amber corner marker. */
-  m.box(side*W*.57,H*.49,L*.93,W*.22,.045,.06,[.12,.2,.27],[.7,.1,1.8]);
-  m.box(side*W*.72,H*.45,L*.92,W*.055,.035,.045,[1,.48,.08],[0,.2,1.5]);
-  /* Hood extractor vents, twin bonnet creases and front tow loop. */
-  for(let j=0;j<4;j++)m.box(side*W*(.2+j*.055),H*.64,L*.58,.035,.025,.24,black,carbon);
-  m.box(side*W*.28,H*.7,L*.48,.025,.025,.78,c.trim,[0,.3,1.1]);
-  m.box(side*W*.78,H*.27,L*.88,.11,.16,.22,black,carbon);
-  m.box(side*W*.78,H*.32,L*.895,.035,.06,.12,c.trim,[0,.4,2.2]);
-  /* Mirror stalk and aerodynamic canard */
-  m.box(side*W*.91,H*.78,L*.18,.13,.055,.32,black,carbon);
-  m.box(side*W*1.02,H*.8,L*.2,.2,.1,.25,c.col,paint);
-  m.box(side*W*.96,H*.2,L*.72,.34,.055,.38,black,carbon);
-  /* Rear-quarter cooling outlet, side number panel and sill aero. */
-  for(let j=0;j<5;j++)m.box(side*W*.88,H*(.43+j*.052),-L*.28,.045,.022,.23,black,carbon);
-  m.box(side*W*.99,H*.39,-L*.02,.035,.19,.52,c.trim,[0,.35,1.4]);
-  m.box(side*W*1.015,H*.39,-L*.02,.025,.13,.38,[.82,.84,.86],[.2,.2,0]);
-  m.box(side*W*.98,H*.16,0,.08,.07,L*.55,black,carbon);
+  const lampY=H*(c.id===4?.55:.48);
+  m.box(side*W*.65,lampY,L*.91,W*.22,.045,.07,[.7,.88,1],[1,.12,2.4]);
+  m.box(side*W*.82,H*.32,L*.87,.1,.13,.2,black,carbon);
+  m.box(side*W*.83,H*.35,L*.89,.035,.06,.1,c.trim,[0,.4,2]);
+  /* Hood creases and vents are placed differently by car. */
+  for(let j=0;j<3+(c.id%3);j++)m.box(side*W*(.18+j*.055),H*P.hood,L*.53,.028,.02,.2,black,carbon);
+  m.box(side*W*.28,H*.67,L*.48,.022,.022,.7,c.trim,[0,.3,1]);
+  m.box(side*W*.96,H*.2,L*.72,.28,.05,.34,black,carbon);
  }
- /* Rear diffuser strakes, exhaust tips, rain light and wing endplates. */
- for(let j=-3;j<=3;j++)m.box(j*W*.25,-.17,-L*1.02,.045,.2,.32,black,carbon);
- for(const side of [-1,1])m.tube(side*W*.25,H*.2,-L*1.03,-L*.91,.075,.075,steel,[.8,.2,0],null,14);
- m.box(0,H*.3,-L*1.015,.12,.12,.055,[1,.02,.01],[0,.25,3.5]);
- for(const side of [-1,1])m.box(side*W*c.wing*.53,H*1.06,-L*.84,.12,.32,.24,c.col,paint);
- /* Two visible wing pylons and a raised roof intake complete the GT silhouette. */
- for(const side of [-1,1])m.box(side*W*.48,H*.86,-L*.82,.07,H*.35,.09,black,carbon);
- m.box(0,H*1.13,-L*.08,W*.28,.12,.38,black,carbon);
- m.box(0,H*1.2,-L*.08,W*.18,.035,.22,c.trim,[0,.35,1.5]);
+ /* Rear deck, diffuser, lamps and exhaust layout. */
+ m.box(0,H*.42,-L*.94,W*P.tail,.06,.18,black,carbon);
+ m.box(0,H*.48,-L*.99,W*1.24,.055,.065,[.95,.025,.02],[0,.25,3.4]);
+ for(let j=-4;j<=4;j++)m.box(j*W*.13,-.14,-L*1.01,.035,.18,.3,black,carbon);
+ const exhaustCount=(c.id===3||c.id===4)?4:2;
+ for(let j=0;j<exhaustCount;j++){
+  const x=(j-(exhaustCount-1)/2)*W*.28;
+  m.tube(x,-.02,-L*1.05,-L*.94,.055,.055,steel,[.8,.2,0],null,12);
+ }
+ /* Rear wings vary in height, span and support style. */
+ const wingZ=-L*(c.id===4?.78:.86),wingY=H*P.wh;
+ m.box(0,wingY,wingZ,W*P.wing,.055,.19,black,carbon);
+ m.box(0,wingY+.035,wingZ,W*P.wing*.96,.025,.04,c.trim,[0,.4,2.8]);
+ for(const side of [-1,1]){
+  m.box(side*W*P.wing*.48,wingY+.015,wingZ,.11,.27,.2,c.col,paint);
+  m.box(side*W*.46,H*.78,wingZ,.055,H*.4,.08,black,carbon);
+ }
+ if(c.id===4 || c.id===5){
+  /* Tall swan-neck style wing mounts. */
+  for(const side of [-1,1])m.box(side*W*.35,H*.92,wingZ,.055,H*.58,.07,black,carbon);
+ }
+ /* Roof intake, model-specific cooling details and rain light. */
+ m.box(0,roof*1.04,cx-L*.04,W*(c.id===6?.38:.26),.09,.32,black,carbon);
+ m.box(0,roof*1.09,cx-L*.04,W*.16,.025,.18,c.trim,[0,.35,1.5]);
+ m.box(0,H*.29,-L*1.025,.12,.12,.05,[1,.02,.01],[0,.25,3.5]);
+ if(c.id===2 || c.id===6){
+  for(const side of [-1,1])m.box(side*W*.3,H*.62,-L*.48,.08,.035,.42,black,carbon);
+ }
+ if(c.id===7){
+  /* Hybrid GT signature: additional low front cooling and rear deck vents. */
+  for(let j=-2;j<=2;j++)m.box(j*W*.13,H*.22,L*.7,.035,.045,.22,black,carbon);
+  for(let j=-2;j<=2;j++)m.box(j*W*.12,H*.56,-L*.58,.025,.02,.18,steel,[.3,.2,0]);
+ }
  return m;
 }
 
