@@ -67,14 +67,14 @@ vec3 fogit(vec3 c,vec3 p){float d=length(p-uCam)*uFogD;return mix(uFog,c,exp(-d*
 vec3 pbr(vec3 N,vec3 V,vec3 alb,float metal,float rough){
  rough=clamp(rough,.08,1.);vec3 F0=mix(vec3(.04),alb,metal),out_=vec3(0);
  vec3 Ls[3]=vec3[3](uSun,normalize(vec3(.8,.35,.3)),normalize(vec3(-.8,.45,-.2)));
- vec3 Cs[3]=vec3[3](vec3(1.65,1.62,1.5),uNeonA*1.28,uNeonB*1.28);
+ vec3 Cs[3]=vec3[3](vec3(.92,.9,.84),uNeonA*.62,uNeonB*.62);
  float NV=max(dot(N,V),.001),a=rough*rough,a2=a*a,k=(rough+1.)*(rough+1.)/8.;
  for(int i=0;i<3;i++){vec3 L=Ls[i],H=normalize(L+V);float NL=max(dot(N,L),0.),NH=max(dot(N,H),0.),VH=max(dot(V,H),0.);
   float q=NH*NH*(a2-1.)+1.,D=a2/(3.14159*q*q),G=NV/(NV*(1.-k)+k)*NL/(NL*(1.-k)+k);
   vec3 F=F0+(1.-F0)*pow(1.-VH,5.);
   out_+=((1.-F)*(1.-metal)*alb/3.14159+D*G*F/(4.*NV*max(NL,.001)))*Cs[i]*NL*2.;}
  vec3 F=F0+(max(vec3(1.-rough),F0)-F0)*pow(1.-NV,5.);
- out_+=env(reflect(-V,N),rough)*F+env(N,1.)*alb*(1.-metal)*.95;
+ out_+=env(reflect(-V,N),rough)*F+env(N,1.)*alb*(1.-metal)*.42;
  return out_;}
 `;
 const VS=HEAD+`
@@ -150,7 +150,7 @@ void main(){
  vec3 c=pbr(N,V,alb,0.,max(rough,.3));
  float F=.05+.95*pow(1.-max(V.y,0.),4.);
  if(uHasRefl>.5){vec2 uv=gl_FragCoord.xy/uRes+nm.xy*rough*.06;
-  c+=textureLod(uRefl,clamp(uv,vec2(.002),vec2(.998)),rough*5.).rgb*(F*.8+puddle*.3+.08)*(1.-lane*.7);}
+  c+=textureLod(uRefl,clamp(uv,vec2(.002),vec2(.998)),rough*5.).rgb*(F*.42+puddle*.16+.04)*(1.-lane*.7);}
  else c+=env(reflect(-V,N),rough)*F*.5;
  c+=(x<0.?uNeonA:uNeonB)*edge*2.6;
  o=vec4(fogit(c,vW),1);}`;
@@ -168,7 +168,7 @@ void main(){vec2 p=uv*2.-1.;vec3 d=normalize(uF+uR*p.x+uU*p.y);
  vec2 g=vec2(atan(d.x,d.z)*160.,d.y*190.);c+=step(.996,hash(floor(g)))*smoothstep(.1,.4,d.y)*.7;
  float a=atan(d.x,d.z)*38.,b=.03+.11*hash(vec2(floor(a),3.));
  if(d.y<b&&d.y>-.02){c=uFog*.7;c+=vec3(1.,.6,.4)*step(.86,hash(floor(vec2(a*6.,d.y*260.))))*.35;}
- float s=max(dot(d,uSun),0.);c+=vec3(1.,.85,.95)*smoothstep(.9990,.9993,s)*5.+uNeonA*pow(s,60.)*.5;
+ float s=max(dot(d,uSun),0.);c+=vec3(1.,.85,.95)*smoothstep(.9990,.9993,s)*2.0+uNeonA*pow(s,60.)*.5;
  o=vec4(c,1);}`;
 const DOWN_FS=HEAD+`in vec2 uv;uniform sampler2D uT;uniform vec2 uPx;uniform float uCut;out vec4 o;
 void main(){vec3 c=(texture(uT,uv+uPx*vec2(-1,-1)).rgb+texture(uT,uv+uPx*vec2(1,-1)).rgb+texture(uT,uv+uPx*vec2(-1,1)).rgb+texture(uT,uv+uPx).rgb)*.25;
@@ -315,7 +315,7 @@ class Renderer{
   const sunUV=vis?[cl[0]/cl[3]*.5+.5,cl[1]/cl[3]*.5+.5]:[.5,.5];
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.w,this.h);
   this.use(this.p.final,{uT:this.scene.tex,uBloom:this.chain[0].tex,uPx:[1/this.w,1/this.h],uSunUV:sunUV,
-   uBloomK:f.bloom?.22:0,uRays:f.rays&&vis?1:0,uGrade:f.grade?1:0,uSpeed:f.speed,uScale:this.hdr?.95:1.2,uTint:s.tint,uShadow:s.shadow});
+   uBloomK:f.bloom?.12:0,uRays:f.rays&&vis?1:0,uGrade:f.grade?1:0,uSpeed:f.speed,uScale:this.hdr?.68:1.0,uTint:s.tint,uShadow:s.shadow});
   gl.drawArrays(gl.TRIANGLES,0,3);
  }
 }
