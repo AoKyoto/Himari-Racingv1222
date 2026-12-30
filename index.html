@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon Skyway (Copy)</title>
+<meta name="claude:search" content="Neon Skyway is a 3D hover car arcade racing game in a neon cyber city. You pick one of six floating cars and seven tracks, steer with A and D, drift with S, fire nitro with L, take split routes and barrel-roll ramps and race five rivals. It has reflections, glow, six languages and performance settings.">
+<style>
+:root{--y:#ffe21f;--p:#ff2e93;--c:#22e4ff;--n:#0b0f2e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#04051a;color:#fff;font:14px/1.3 system-ui,"Hiragino Sans","Yu Gothic","Apple SD Gothic Neo","Malgun Gothic","PingFang SC","Microsoft YaHei",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.slant{clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.it{font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
+.btn{padding:9px 22px;background:#1c2358ee}.btn:hover,.btn:focus-visible{background:#35408f;outline:2px solid var(--c);outline-offset:-4px}
+.btn.on{background:var(--p)}
+.go{background:var(--y);color:#10132b;font-size:26px;padding:14px 54px}.go:hover,.go:focus-visible{background:#fff27a;outline:3px solid #fff;outline-offset:-5px}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;background:linear-gradient(#04051acc,#0000 25%,#0000 55%,#04051aee)}
+#menu>*{pointer-events:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:8px;flex-wrap:wrap}
+.logo{font-size:30px;text-shadow:3px 3px 0 var(--p)}.logo small{display:block;font-size:11px;color:var(--c);text-shadow:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select{background:#1c2358;border:1px solid #ffffff44;padding:7px 8px;border-radius:4px}
+#info{position:fixed;left:16px;top:96px;width:250px;background:#0b0f2ed0;padding:14px 26px 14px 18px;border-left:4px solid var(--y);pointer-events:none}
+#info h2{font-size:24px}#info .cls{color:var(--y);font-size:12px}
+.stat{display:grid;grid-template-columns:84px 1fr;gap:6px;align-items:center;margin-top:7px;font-size:12px}
+.bar{height:7px;background:#ffffff22;transform:skewX(-25deg)}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c),var(--y))}
+footer{padding:0 16px 14px}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.card{flex:0 0 150px;background:#141a45e8;padding:8px 16px;text-align:left;border-bottom:4px solid transparent}
+.card b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card span{font-size:11px;color:#aab6ee}
+.card canvas{display:block;width:100%;height:44px}
+.card.on{background:#33246e;border-color:var(--y)}.card:focus-visible{outline:2px solid var(--c);outline-offset:-4px}
+.foot{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 6px #000}
+.hb{position:absolute;background:#0b0f2ebb;padding:6px 22px}
+#pos{left:12px;top:12px;font-size:42px}#pos small,#spd small{font-size:14px}
+#lap{left:12px;top:80px}
+#map{position:absolute;right:12px;top:62px;width:130px;height:130px}
+#pause{position:absolute;right:12px;top:10px;pointer-events:auto}
+#spd{right:12px;bottom:16px;font-size:44px;text-align:right}
+#nos{position:absolute;left:50%;bottom:14px;width:min(320px,40vw);transform:translateX(-50%);text-align:center;background:#0b0f2ed0;padding:8px 22px 10px;pointer-events:auto;touch-action:none}
+#nos .bar{height:14px;margin-top:4px;background:repeating-linear-gradient(90deg,#ffffff30 0 33%,#0000 33% 33.4%)}#nos i{background:linear-gradient(90deg,var(--c),var(--p))}
+#nos.full{background:var(--y);color:#111;text-shadow:none;animation:pulse .6s infinite alternate}#nos.full i{background:var(--p)}
+@keyframes pulse{to{box-shadow:inset 0 0 0 4px var(--p)}}
+@media(prefers-reduced-motion:reduce){#nos.full{animation:none}}
+#popup{position:absolute;left:0;right:0;top:20%;text-align:center;font-size:36px;color:#fff;text-shadow:3px 3px 0 var(--p)}
+@media(max-width:700px){#nos{bottom:150px;width:200px}#popup{font-size:26px}}
+#big{position:absolute;left:0;right:0;top:28%;text-align:center;font-size:84px;color:var(--y);text-shadow:5px 5px 0 var(--p)}
+#fps{position:absolute;left:12px;bottom:6px;font:11px monospace;color:#9f9}
+.modal{position:fixed;inset:0;background:#04051ab8;display:flex;overflow:auto;padding:14px;z-index:5}
+.panel{margin:auto;width:min(430px,100%);background:#0e1338f5;border-top:5px solid var(--p);padding:20px}
+.panel h2{font-size:26px;margin-bottom:10px}
+.set{display:flex;justify-content:space-between;align-items:center;padding:6px 0;gap:12px;border-bottom:1px solid #ffffff18}
+.set input[type=checkbox]{width:20px;height:20px;accent-color:var(--p)}
+.hint{color:#aab6ee;font-size:12px;margin:8px 0}
+table{width:100%;border-collapse:collapse;margin:8px 0}td{padding:4px}tr.me{background:var(--p)}
+#touch button{position:fixed;bottom:70px;width:70px;height:70px;border-radius:50%;background:#1c2358cc;border:2px solid var(--c);font-size:24px;touch-action:none}
+#tl{left:14px}#tr{left:96px}#ts{right:14px;bottom:100px!important}
+#toast{position:fixed;left:50%;top:130px;transform:translateX(-50%);background:var(--y);color:#111;padding:8px 24px;z-index:9;text-align:center}
+#err{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px}
+@media(max-width:700px),(max-height:560px){#info{top:auto;bottom:178px;width:190px;padding:8px 14px}#info h2{font-size:17px}.stat{margin-top:3px;grid-template-columns:70px 1fr}.logo{font-size:20px}.go{font-size:19px;padding:10px 26px}.card{flex-basis:126px}.card canvas{height:28px}#big{font-size:54px}}
+@media(max-width:700px) and (orientation:portrait){#info{top:150px;bottom:auto}}
+@media(max-height:480px){#info{display:none}.card canvas{display:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="3D race view"></canvas>
+<div id="menu" hidden>
+ <header>
+  <div class="logo it">Neon Skyway<small data-t="tagline"></small></div>
+  <div class="row"><select id="lang" aria-label="Language"></select><button class="btn slant it" id="opt"></button><button class="btn slant it" id="openSet" data-t="settings"></button></div>
+ </header>
+ <div id="info"></div>
+ <footer>
+  <div class="strip" id="list"></div>
+  <div class="foot">
+   <div class="row"><button class="btn slant it on" id="tabCar" data-t="cars"></button><button class="btn slant it" id="tabTrack" data-t="tracks"></button><span class="hint" data-t="controls"></span></div>
+   <button class="go slant it" id="race" data-t="race"></button>
+  </div>
+ </footer>
+</div>
+<div id="hud" hidden>
+ <div class="hb slant it" id="pos"></div><div class="hb slant it" id="lap"></div>
+ <canvas id="map" width="260" height="260"></canvas>
+ <button class="btn slant it" id="pause">II</button>
+ <button id="nos" class="it slant"><span></span><div class="bar"><i></i></div></button>
+ <div id="popup" class="it"></div>
+ <div class="hb slant it" id="spd"></div>
+ <div id="big" class="it"></div>
+</div>
+<div id="hudfps"><div id="fps" style="position:fixed"></div></div>
+<div id="touch" hidden><button id="tl" aria-label="Left">◀</button><button id="tr" aria-label="Right">▶</button><button id="ts" aria-label="Drift">S</button></div>
+<div class="modal" id="modal" hidden><div class="panel" id="panel"></div></div>
+<div id="toast" class="it slant" hidden></div>
+<div id="err" hidden></div>
+<script src="i18n.js"></script>
+<script src="gl.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
