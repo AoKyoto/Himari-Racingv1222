@@ -262,7 +262,7 @@ class Renderer{
   let rb=null;if(depth){rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);
    gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb)}
   return{tex,fb,rb,w,h,mips}}
- size(scale){const gl=this.gl,dpr=Math.min(devicePixelRatio||1,1.5),
+ size(scale){const gl=this.gl,dpr=Math.min(devicePixelRatio||1,1.25),
    w=Math.max(64,Math.round(innerWidth*dpr*scale)),h=Math.max(64,Math.round(innerHeight*dpr*scale));
   if(this.targets&&this.w===w&&this.h===h)return;
   if(this.targets)for(const t of this.targets){gl.deleteTexture(t.tex);gl.deleteFramebuffer(t.fb);if(t.rb)gl.deleteRenderbuffer(t.rb)}
