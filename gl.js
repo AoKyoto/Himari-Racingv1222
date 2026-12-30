@@ -131,7 +131,20 @@ void main(){
   alb=vec3(.02);rough=.3;metal=.5;}
  else{emit=vCol*vMat.z;} /* vehicles and ramps */
  vec3 c=pbr(N,V,alb,metal,rough)+emit;
- if(t==4&&rough<.3&&vMat.z<.1){float k=1.-max(dot(N,V),0.);c+=env(reflect(-V,N),.02)*(.05+.6*k*k*k*k);}
+ /* Clear-coat lacquer on GT bodywork: a separate dielectric specular lobe
+    above the metallic paint, with a tight highlight and grazing Fresnel. */
+ if(t==4){
+  float nv=max(dot(N,V),0.),coatF=.04+.96*pow(1.-nv,5.);
+  vec3 Hc=normalize(normalize(uSun)+V);
+  float nh=max(dot(N,Hc),0.),vh=max(dot(V,Hc),0.);
+  float cr=.075,ca=cr*cr,ca2=ca*ca;
+  float den=nh*nh*(ca2-1.)+1.;
+  float D=ca2/(3.14159*den*den);
+  float G=(nv/(nv*(1.-cr*.5)+cr*.5))*(max(dot(N,normalize(uSun)),0.)/(max(dot(N,normalize(uSun)),0.)*(1.-cr*.5)+cr*.5));
+  vec3 coat=vec3(.04)+(1.-vec3(.04))*pow(1.-vh,5.);
+  c+=coat*(D*G/(4.*max(nv,.001)*max(dot(N,normalize(uSun)),.001)))*vec3(1.0,.91,.78)*1.6;
+  c*=1.-coatF*.045;
+ }
  o=vec4(fogit(c,vW),1);}`;
 const ROAD_VS=HEAD+`layout(location=0)in vec3 aPos;layout(location=2)in vec2 aUV;uniform mat4 uVP;out vec3 vW;out vec2 vUV;
 void main(){vW=aPos;vUV=aUV;gl_Position=uVP*vec4(aPos,1);}`;
@@ -189,8 +202,14 @@ void main(){vec2 q=uv-.5;float r2=dot(q,q);
  c+=texture(uT,uv-q*.035*uSpeed).rgb*uSpeed*r2*.6;c/=1.+uSpeed*r2*.6;
  c=tm(c);
  if(uGrade>.5){float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.18);
-  c+=uShadow*(1.-smoothstep(0.,.55,l));c*=mix(vec3(1),uTint,smoothstep(.35,1.,l));c=mix(c,c*c*(3.-2.*c),.28);
-  c*=1.-r2*.55;}
+  float sh=1.-smoothstep(.08,.62,l),hi=smoothstep(.48,.96,l);
+  /* Cinematic split tone: cool blue in the lows, restrained amber in highlights. */
+  c=mix(c,c+vec3(-.018,.006,.035)*sh,.72);
+  c=mix(c,c+vec3(.055,.024,-.018)*hi,.62);
+  c+=uShadow*sh*.22;
+  c*=mix(vec3(1),uTint,smoothstep(.35,1.,l));
+  c=mix(c,c*c*(3.-2.*c),.24);
+  c*=1.-r2*.48;}
  o=vec4(pow(c,vec3(1./2.2)),1);}`;
 
 class Renderer{
