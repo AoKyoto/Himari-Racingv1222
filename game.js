@@ -243,7 +243,7 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('skyway-'+k));
 const PRESETS={low:{res:.65,dist:4,reflections:false,bloom:false,volumetric:false,grading:true},
  medium:{res:.8,dist:5,reflections:false,bloom:true,volumetric:true,grading:true},
  high:{res:.85,dist:7,reflections:false,bloom:true,volumetric:true,grading:true},
- ultra:{res:1,dist:10,reflections:true,bloom:true,volumetric:true,grading:true}};
+ ultra:{res:.88,dist:8,reflections:true,bloom:true,volumetric:true,grading:true}};
 const OPTIMIZED={res:.5,dist:3,reflections:false,bloom:false,volumetric:false,grading:false};
 const nav=(navigator.language||'en').slice(0,2);
 const cfg=Object.assign({lang:STR[nav]?nav:'en',quality:'high',optimize:false,showFps:false,sound:true,car:0,track:0},PRESETS.high,store.get('cfg',{}));
