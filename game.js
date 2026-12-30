@@ -18,7 +18,7 @@ const CARS=[
    splitters, side aero, rear diffuser and a fixed competition wing. */
 function carMesh(c){
  const m=new Mesh(),L=c.L/2,W=c.W/2,H=c.H,black=[.018,.024,.032],carbon=[.12,.14,.17],glass=[.025,.055,.075],steel=[.62,.67,.72],rubber=[.015,.02,.025],paint=[c.metal,.24,0];
- const loft=(sec,col,mat,p,seg=36)=>m.loft(smooth(sec),col,mat,p,seg);
+ const loft=(sec,col,mat,p,seg=36)=>m.loft(sec,col,mat,p,seg);
  loft([[-L,W*.72,-.03,H*.52],[-L*.82,W*.96,-.02,H*.72],[-L*.48,W,0,H*.78],[0,W*.98,0,H*.72],[L*.48,W*.96,0,H*.62],[L*.82,W*.78,.02,H*.48],[L,W*.55,.04,H*.3]],c.col,paint,.72,48);
  loft([[-L*.96,W*.72,-.1,.12],[0,W*.94,-.12,.12],[L*.96,W*.62,-.06,.1]],black,carbon,.35,24);
  const k=c.can*L;
