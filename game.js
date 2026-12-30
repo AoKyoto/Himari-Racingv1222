@@ -331,8 +331,8 @@ function step(dt){
    brake=r.v>targetSpeed+1?clamp((r.v-targetSpeed)*.09,.18,1):0;
   }
   const maxSpeed=player?c.top:c.top*r.skill;
-  const desired=throttle?maxSpeed:Math.min(maxSpeed,targetSpeed);
-  const accel=c.acc*(throttle?1:.22),decel=brake?Math.max(38,c.acc*2.1):0;
+  const desired=Math.min(maxSpeed,targetSpeed);
+  const accel=c.acc*(throttle?1:.22),decel=(brake||r.v>targetSpeed+1)?Math.max(38,c.acc*2.1):0;
   r.v+=clamp(desired-r.v,-(decel||9)*dt,accel*dt);
   if(!throttle&&!brake)r.v=Math.max(0,r.v-1.6*dt);
   const grip=clamp(c.han/(1+r.v*.018),.42,1.15);
