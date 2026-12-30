@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
-const DS=4,CH=25,HALF=13,LAPS=2;
+const DS=2,CH=25,HALF=13,LAPS=2;
 
 /* ---------- cars (original designs) ---------- */
 const CARS=[
@@ -92,10 +92,21 @@ const CIRCUITS={
 function buildPath(t){
  const route=CIRCUITS[t.name],fine=[];
  if(route){
-  const n=route.length,cat=(p0,p1,p2,p3,u)=>.5*(2*p1+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u);
-  for(let i=0;i<3000;i++){const q=i/3000*n,j=Math.floor(q),u=q-j;
-   const a=route[(j-1+n)%n],b=route[j%n],c=route[(j+1)%n],d=route[(j+2)%n];
-   fine.push([cat(a[0],b[0],c[0],d[0],u)*t.R,cat(a[1],b[1],c[1],d[1],u)*t.R]);
+  /* Centripetal Catmull-Rom avoids the loops and cusps caused by uniform
+     splines when neighboring control points are close together. */
+  const n=route.length,dist=(a,b)=>Math.sqrt(Math.hypot(b[0]-a[0],b[1]-a[1]));
+  const sample=(p0,p1,p2,p3,u)=>{
+   const d0=Math.max(.0001,dist(p0,p1)),d1=Math.max(.0001,dist(p1,p2)),d2=Math.max(.0001,dist(p2,p3));
+   const t0=0,t1=d0,t2=d0+d1,t3=d0+d1+d2,t=t1+u*d1;
+   const mix=(a,b,ta,tb)=>a.map((v,i)=>v+(b[i]-v)*(t-ta)/(tb-ta));
+   const a1=mix(p0,p1,t0,t1),a2=mix(p1,p2,t1,t2),a3=mix(p2,p3,t2,t3);
+   const b1=mix(a1,a2,t0,t2),b2=mix(a2,a3,t1,t3);
+   return mix(b1,b2,t1,t2);
+  };
+  for(let i=0;i<3000;i++){
+   const q=i/3000*n,j=Math.floor(q),u=q-j;
+   const p=sample(route[(j-1+n)%n],route[j%n],route[(j+1)%n],route[(j+2)%n],u);
+   fine.push([p[0]*t.R,p[1]*t.R]);
   }
  }else{
   const R0=rng(t.seed),ph=t.w.map(()=>R0()*TAU);
@@ -106,9 +117,10 @@ function buildPath(t){
  const total=acc[acc.length-1],N=Math.round(total/DS/CH)*CH,step=total/N,pts=[];
  for(let i=0,j=0;i<N;i++){const s=i*step;while(j<acc.length-2&&acc[j+1]<s)j++;const f=(s-acc[j])/(acc[j+1]-acc[j]);
   pts.push({x:lerp(fine[j][0],fine[j+1][0],f),z:lerp(fine[j][1],fine[j+1][1],f)})}
- pts.forEach((p,i)=>{const a=pts[(i+N-1)%N],b=pts[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;p.tx=dx/l;p.tz=dz/l;p.yaw=Math.atan2(p.tx,p.tz)});
+ pts.forEach((p,i)=>{const a=pts[(i+N-2)%N],b=pts[(i+2)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;p.tx=dx/l;p.tz=dz/l;p.yaw=Math.atan2(p.tx,p.tz)});
  pts.forEach((p,i)=>{const b=pts[(i+3)%N];p.k=(b.tx*-p.tz+b.tz*p.tx)/(3*step)});
  return{pts,N,step,len:total}}
+
 
 /* world position of distance s and lateral offset x (positive = right) */
 function at(path,s,x){const{pts,N,step}=path;let f=s/step;f=((f%N)+N)%N;const i=Math.floor(f),u=f-i,a=pts[i%N],b=pts[(i+1)%N];
