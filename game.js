@@ -291,7 +291,7 @@ const cfg=Object.assign({lang:STR[nav]?nav:'en',quality:'high',optimize:false,sh
 if(!STR[cfg.lang])cfg.lang='en';
 cfg.car=clamp(cfg.car|0,0,5);cfg.track=clamp(cfg.track|0,0,4);
 const fx=()=>cfg.optimize?OPTIMIZED:cfg;
-const T=k=>STR[cfg.lang][k];
+const T=k=>STR[cfg.lang]?.[k]??STR.en[k]??k;
 const save=()=>store.set('cfg',cfg);
 
 /* ---------- audio ---------- */
@@ -491,7 +491,7 @@ function hud(){
  const me=race.racers[0],c=CARS[me.id],L=world.path.len;
  $('pos').innerHTML=`${race.finished?race.place:rank()}<small>/6</small>`;
  $('lap').innerHTML=`${T('lap')} ${clamp(Math.floor(me.s/L)+1,1,LAPS)}/${LAPS} · ${fmt(Math.max(0,me.done||race.t))}`;
- $('spd').innerHTML=`${Math.round(me.v*4)} <small>km/h</small>`;
+ $('spd').innerHTML=`${Math.round(me.v*4)} <small>${T('speedUnit')}</small>`;
  const nos=$('nos'),full=race.nitro>=.995;nos.classList.toggle('full',full);
  nos.querySelector('span').textContent=(full?T('shockwave'):race.drift?T('drift'):T('nitro'))+' [L]';
  nos.querySelector('i').style.width=race.nitro*100+'%';
@@ -523,7 +523,7 @@ function boot(data){
   frame3d(dt);if(race)hud();
   if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;
   frames++;acc+=raw;
-  if(acc>=1){const fps=frames/acc;$('fps').textContent=cfg.showFps?`${Math.round(fps)} FPS · ${R.w}×${R.h}`:'';
+  if(acc>=1){const fps=frames/acc;$('fps').textContent=cfg.showFps?`${Math.round(fps)} ${T('fpsUnit')} · ${R.w}×${R.h}`:'';
    slow=screen==='race'&&fps<24?slow+1:0;
    if(slow>=4&&!cfg.optimize&&!autoDone){autoDone=true;cfg.optimize=true;save();toast(T('autoOpt'));ui()}
    frames=0;acc=0}
