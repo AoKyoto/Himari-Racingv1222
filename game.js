@@ -119,7 +119,22 @@ function buildPath(t){
   pts.push({x:lerp(fine[j][0],fine[j+1][0],f),z:lerp(fine[j][1],fine[j+1][1],f)})}
  pts.forEach((p,i)=>{const a=pts[(i+N-2)%N],b=pts[(i+2)%N],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;p.tx=dx/l;p.tz=dz/l;p.yaw=Math.atan2(p.tx,p.tz)});
  pts.forEach((p,i)=>{const b=pts[(i+3)%N];p.k=(b.tx*-p.tz+b.tz*p.tx)/(3*step)});
- return{pts,N,step,len:total}}
+ /* Put the timing line at the center of the longest-feeling straight section.
+    The score checks curvature on both sides so the grid is not placed just
+    before a corner or on a short straight fragment. */
+ let start=0,bestScore=Infinity;
+ const radius=Math.max(4,Math.round(55/step)),stride=2;
+ for(let i=0;i<N;i++){
+  let totalK=0,peakK=0,count=0;
+  for(let o=-radius;o<=radius;o+=stride){
+   const k=Math.abs(pts[(i+o+N)%N].k);
+   totalK+=k;peakK=Math.max(peakK,k);count++;
+  }
+  const score=totalK/count+peakK*.22;
+  if(score<bestScore){bestScore=score;start=i}
+ }
+ const ordered=pts.slice(start).concat(pts.slice(0,start));
+ return{pts:ordered,N,step,len:total,start}}
 
 
 /* world position of distance s and lateral offset x (positive = right) */
@@ -300,56 +315,120 @@ function beep(f,d,v=.08){if(!ac||!cfg.sound)return;const o=ac.createOscillator()
 let screen='menu',tab='car',race=null,keys={},time=0,camS=null;
 let started=false;
 function newRace(){
- buildWorld(cfg.track);const others=CARS.filter(c=>c.id!==cfg.car),lanes=[-8,0,8];
- const racers=[cfg.car,...others.map(c=>c.id)].map((id,i)=>{const slot=i===0?5:i-1;
-  return{id,s:-6-Math.floor(slot/3)*9,x:lanes[slot%3],vx:0,v:0,y:0,vy:0,air:false,airT:0,dur:1,barrel:0,roll:0,route:0,split:false,boost:0,done:0,lane:lanes[slot%3],skill:.9+((i*37)%10)/100}});
+ buildWorld(cfg.track);
+ const opponents=CARS.filter(c=>c.id!==cfg.car).map(c=>c.id);
+ for(let i=opponents.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opponents[i],opponents[j]]=[opponents[j],opponents[i]]}
+ /* Three cars on the front row, three on the second. The player starts in
+    the front-center slot rather than being placed behind the whole field. */
+ const grid=[{s:-6,x:0},{s:-6,x:-8},{s:-6,x:8},{s:-15,x:-8},{s:-15,x:0},{s:-15,x:8}];
+ const ids=[cfg.car,...opponents];
+ const racers=ids.map((id,i)=>{
+  const slot=grid[i],ai=i===0?null:{
+   homeLane:slot.x,
+   pace:.93+Math.random()*.14,
+   accel:.9+Math.random()*.2,
+   corner:.94+Math.random()*.12,
+   aggression:.7+Math.random()*.65
+  };
+  return{id,s:slot.s,x:slot.x,vx:0,v:0,y:0,vy:0,air:false,airT:0,dur:1,barrel:0,roll:0,route:0,split:false,boost:0,done:0,lane:slot.x,ai};
+ });
  race={t:-3.2,racers,nitro:.34,drift:false,finished:false,said:4,taken:{},wave:0,waveAt:null,pop:'',popT:0};camS=null;
 }
 const popup=k=>{race.pop=k;race.popT=1.6};
 function step(dt){
- const w=world,L=w.path.len;race.t+=dt;
+ const w=world,L=w.path.len,path=w.path;
+ race.t+=dt;
  const n=Math.ceil(-race.t);if(race.t<0&&n<=3&&n<race.said){race.said=n;beep(440,.2)}
  if(race.t>=0&&race.said>0){race.said=0;beep(880,.5)}
  if(race.t<0)return;
- race.racers.forEach((r,i)=>{
-  const c=CARS[r.id],here=at(w.path,r.s,0),player=i===0&&!r.done;
-  let steer=0,throttle=0,brake=0;
-  const look=Math.max(34,Math.min(145,r.v*1.55));let curve=0;
-  for(const ahead of [look*.65,look,look*1.35]){
-   const q=at(w.path,r.s+ahead,0);if(Math.abs(q.k)>Math.abs(curve))curve=q.k;
+
+ const chooseAiLane=r=>{
+  const candidates=[-8,0,8];let choice=r.lane,best=Infinity;
+  for(const lane of candidates){
+   let score=Math.abs(lane-r.ai.homeLane)*.18+Math.abs(lane-r.lane)*.1;
+   for(const other of race.racers){
+    if(other===r||other.done)continue;
+    const gap=((other.s-r.s)%L+L)%L;
+    const lateral=Math.abs(other.x-lane);
+    if(lateral<4.4){
+     if(gap<52)score+=(52-gap)*1.35;
+     else if(gap>L-16)score+=(16-(L-gap))*.9;
+    }
+   }
+   if(score<best){best=score;choice=lane}
   }
-  const cornerLimit=clamp(Math.sqrt(13.5/Math.max(Math.abs(curve),.00012)),27,c.top*.92);
-  const currentLimit=clamp(Math.sqrt(15.5/Math.max(Math.abs(here.k),.00012)),25,c.top);
-  const targetSpeed=Math.min(c.top*.94,cornerLimit,currentLimit+8);
+  return choice;
+ };
+
+ race.racers.forEach((r,i)=>{
+  const c=CARS[r.id],here=at(path,r.s,0),player=i===0&&!r.done;
+  let steer=0,throttle=0,brake=0;
+
+  /* AI drivers look for a clear lane instead of following a fixed rail.
+     This lets them defend, move around traffic and make their own passes. */
   if(player){
    steer=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
    throttle=keys.KeyW||keys.ArrowUp?1:0;
    brake=keys.KeyS||keys.ArrowDown?1:0;
   }else{
-   steer=clamp((r.lane-r.x)*.11-here.k*r.v*r.v*.055,-1,1);
-   throttle=r.v<targetSpeed-2?1:0;
-   brake=r.v>targetSpeed+1?clamp((r.v-targetSpeed)*.09,.18,1):0;
+   const wanted=chooseAiLane(r);
+   r.lane+=(wanted-r.lane)*Math.min(1,dt*(1.25+r.ai.aggression*.55));
+   steer=clamp((r.lane-r.x)*.2,-1,1);
   }
-  const maxSpeed=player?c.top:c.top*r.skill;
-  const desired=Math.min(maxSpeed,targetSpeed);
-  const accel=c.acc*(throttle?1:.22),decel=(brake||r.v>targetSpeed+1)?Math.max(38,c.acc*2.1):0;
-  r.v+=clamp(desired-r.v,-(decel||9)*dt,accel*dt);
-  if(!throttle&&!brake)r.v=Math.max(0,r.v-1.6*dt);
-  const grip=clamp(c.han/(1+r.v*.018),.42,1.15);
-  const lateralDemand=steer*grip*13-here.k*r.v*r.v*.48;
-  const lateralLimit=clamp(19/(1+r.v*.012),5,19);
+
+  /* A longer braking horizon calculates the speed needed for each upcoming
+     corner, then works backward using braking distance. Straights stay fast;
+     braking begins only when the next corner actually requires it. */
+  let maxSpeed=c.top*(player?1:r.ai.pace),drafting=false;
+  for(const other of race.racers){
+   if(other===r||other.done)continue;
+   const gap=((other.s-r.s)%L+L)%L;
+   if(gap>7&&gap<34&&Math.abs(other.x-r.x)<5.2){drafting=true;break}
+  }
+  if(drafting)maxSpeed*=1.035;
+  const lateralAccel=29*(c.han/24)*(player?1:r.ai.corner);
+  const brakingPower=64*(player?1:r.ai.accel);
+  let targetSpeed=maxSpeed;
+  for(let ahead=0;ahead<=210;ahead+=12){
+   const q=at(path,r.s+ahead,0);
+   const curveSpeed=Math.sqrt(lateralAccel/Math.max(Math.abs(q.k),.00008));
+   const reachable=Math.sqrt(curveSpeed*curveSpeed+2*brakingPower*Math.max(0,ahead-8));
+   targetSpeed=Math.min(targetSpeed,reachable);
+  }
+
+  if(!player){
+   throttle=r.v<targetSpeed-1.2?1:0;
+   brake=0;
+  }
+  const automaticBrake=r.v>targetSpeed+1.1;
+  const braking=!!brake||automaticBrake;
+  const engine=throttle?c.acc*(player?1:r.ai.accel)*(drafting?1.08:1):0;
+  const engineDrag=throttle?0:(braking?0:2.8);
+  const brakeRate=braking?c.acc*(brake?2.15:1.75):0;
+  r.v=clamp(r.v+(engine-engineDrag-brakeRate)*dt,0,maxSpeed);
+
+  /* Steering changes the car's lateral path without the old exaggerated
+     curve-force term that pushed cars sideways and made them feel sluggish. */
+  const grip=clamp((c.han/(1+r.v*.018))*(player?1:r.ai.corner),.48,1.2);
+  const lateralDemand=steer*grip*17-here.k*r.v*r.v*.03;
+  const lateralLimit=clamp(22/(1+r.v*.01),8,22);
   const want=clamp(lateralDemand,-lateralLimit,lateralLimit);
-  r.vx+=(want-r.vx)*(1-Math.exp(-(brake?5.5:4.2)*dt));r.x+=r.vx*dt;
+  r.vx+=(want-r.vx)*(1-Math.exp(-(braking?5.8:4.4)*dt));r.x+=r.vx*dt;
   const lo=-HALF+1.6,hi=HALF-1.6;
-  if(r.x<lo||r.x>hi){const to=clamp(r.x,lo,hi);r.v*=Math.abs(r.vx)>2?1-.7*dt:1;r.x+=(to-r.x)*Math.min(1,dt*10);r.vx=0}
+  if(r.x<lo||r.x>hi){const to=clamp(r.x,lo,hi);r.v*=Math.abs(r.vx)>2?1-.45*dt:1;r.x+=(to-r.x)*Math.min(1,dt*9);r.vx=0}
   r.s+=r.v*dt;r.y=0;r.air=false;r.roll=0;
   if(!r.done&&r.s>=L*LAPS){r.done=race.t;if(player)finish()}
  });
+
+ /* Light contact only: small bumps should not kill a car's entire run.
+    AI lane selection above is responsible for avoiding most close traffic. */
  for(let i=0;i<race.racers.length;i++)for(let j=i+1;j<race.racers.length;j++){
   const a=race.racers[i],b=race.racers[j],dx=a.x-b.x,d=(((a.s-b.s)%L)+L*1.5)%L-L/2;
-  if(Math.abs(d)<5&&Math.abs(dx)<3){const push=(3-Math.abs(dx))*(dx>=0?1:-1)*Math.min(1,dt*5);
+  if(Math.abs(d)<7&&Math.abs(dx)<3.2){
+   const push=(3.2-Math.abs(dx))*(dx>=0?1:-1)*Math.min(1,dt*3.5);
    a.x=clamp(a.x+push/2,-HALF+1.6,HALF-1.6);b.x=clamp(b.x-push/2,-HALF+1.6,HALF-1.6);
-   const back=d<0?a:b;back.v=Math.max(0,back.v-3*dt)}
+   const back=d<0?a:b;back.v=Math.max(0,back.v-.65*dt)
+  }
  }
 }
 function rank(){const m=race.racers[0];return 1+race.racers.slice(1).filter(r=>r.done?(!m.done||r.done<m.done):(!m.done&&r.s>m.s)).length}
