@@ -144,13 +144,7 @@ const item=(p,y,s,yaw,c,type,seed=0,power=0,round=0)=>[p.x,y,p.z,s[0],s[1],s[2],
 
 /* ---------- track features ---------- */
 const DECK=8.5,RAMP=11;
-function layout(path){const{N,step}=path,at_=f=>Math.round(f*N)*step;
- const splits=[[.14,58],[.56,58]].map(([f,n])=>({a:at_(f),b:at_(f)+n*step}));
- const ramps=[[.065,0,0,0],[.335,-6,1,0],[.44,3,0,0],[.75,6,-1,0],[.87,-2,0,0]].map(([f,x,barrel,up])=>({s:at_(f),x,barrel,up}));
- for(const z of splits){ramps.push({s:z.a+(z.b-z.a)*.45,x:6.8,barrel:1,up:1})}
- const nitro=[];for(const [i,f] of [.03,.10,.27,.39,.50,.66,.80,.93].entries()){const x=[-6,5,0,-4,7,2,-7,4][i];for(let k=0;k<3;k++)nitro.push({s:at_(f)+k*9,x,up:0})}
- for(const z of splits)for(let k=0;k<6;k++)nitro.push({s:z.a+50+k*24,x:-6.8+Math.sin(k*1.7)*2.4,up:0});
- return{splits,ramps,nitro}}
+function layout(path){return{splits:[],ramps:[],nitro:[]}}
 const inSplit=(z,s,L)=>{const m=((s%L)+L)%L;return z.find(q=>m>=q.a&&m<q.b)};
 function deckY(z,s,L){if(!z)return 0;const m=((s%L)+L)%L,u=clamp(Math.min(m-z.a,z.b-m)/64,0,1);return DECK*u*u*(3-2*u)}
 /* a wedge in world space; tilted ramps are the barrel-roll kind */
@@ -312,66 +306,51 @@ function newRace(){
  race={t:-3.2,racers,nitro:.34,drift:false,finished:false,said:4,taken:{},wave:0,waveAt:null,pop:'',popT:0};camS=null;
 }
 const popup=k=>{race.pop=k;race.popT=1.6};
-function useNitro(){
- if(screen!=='race'||!race||race.finished||race.t<0)return;const me=race.racers[0],L=world.path.len;
- if(race.nitro>=.995){ /* full tank: shockwave */
-  race.nitro=0;me.boost=4.2;race.wave=4.2;race.waveAt={s:me.s,t:0,y:me.y};popup('shockwave');beep(90,.7,.2);beep(520,.5);
-  for(const r of race.racers.slice(1)){const d=(((r.s-me.s)%L)+L*1.5)%L-L/2;if(Math.abs(d)<38){r.x=clamp(r.x+(r.x>=me.x?5:-5),-HALF+1.6,HALF-1.6);r.v*=.62}}
- }else if(race.nitro>=.12){const use=Math.min(race.nitro,1/3);race.nitro-=use;me.boost=Math.min(5,me.boost+use*5.5);beep(220,.35)}
-}
 function step(dt){
- const w=world,L=w.path.len,me=race.racers[0];race.t+=dt;
+ const w=world,L=w.path.len;race.t+=dt;
  const n=Math.ceil(-race.t);if(race.t<0&&n<=3&&n<race.said){race.said=n;beep(440,.2)}
  if(race.t>=0&&race.said>0){race.said=0;beep(880,.5)}
  if(race.t<0)return;
- race.popT=Math.max(0,race.popT-dt);race.wave=Math.max(0,race.wave-dt);
- if(race.waveAt&&(race.waveAt.t+=dt)>.9)race.waveAt=null;
  race.racers.forEach((r,i)=>{
-  const c=CARS[r.id],here=at(w.path,r.s,0);let steer=0,brake=false;
-  if(i===0&&!r.done){steer=(keys.KeyD?1:0)-(keys.KeyA?1:0);brake=!!keys.KeyS&&!r.air;
-   race.drift=brake&&steer!==0&&r.v>30;
-   if(race.drift)race.nitro=Math.min(1,race.nitro+dt*.22);
+  const c=CARS[r.id],here=at(w.path,r.s,0),player=i===0&&!r.done;
+  let steer=0,throttle=0,brake=0;
+  const look=Math.max(34,Math.min(145,r.v*1.55));let curve=0;
+  for(const ahead of [look*.65,look,look*1.35]){
+   const q=at(w.path,r.s+ahead,0);if(Math.abs(q.k)>Math.abs(curve))curve=q.k;
+  }
+  const cornerLimit=clamp(Math.sqrt(13.5/Math.max(Math.abs(curve),.00012)),27,c.top*.92);
+  const currentLimit=clamp(Math.sqrt(15.5/Math.max(Math.abs(here.k),.00012)),25,c.top);
+  const targetSpeed=Math.min(c.top*.94,cornerLimit,currentLimit+8);
+  if(player){
+   steer=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+   throttle=keys.KeyW||keys.ArrowUp?1:0;
+   brake=keys.KeyS||keys.ArrowDown?1:0;
   }else{
-   if(Math.sin(race.t*.35+i*2.1)>.97)r.lane=((Math.floor(race.t)*7+i*5)%3-1)*7.5;
-   let goal=r.lane;for(const p of w.pads){const d=((p.s-r.s)%L+L)%L;if(d<70&&i%2)goal=p.x}
-   if(r.split||inSplit(w.splits,r.s+70,L))goal=(r.split?r.route:i%2)?7:-7;
-   steer=clamp((goal-r.x)/5+here.k*r.v*r.v*.3/c.han,-1,1)}
-  if(i&&!r.done&&Math.floor((race.t+i*1.7)/8)!==Math.floor((race.t+i*1.7-dt)/8))r.boost=Math.max(r.boost,1.7); /* rivals use nitro too */
-  let top=c.top*(i?r.skill:1);
-  if(i&&!r.done){const gap=(me.s-r.s);top*=clamp(1+gap/1400,.9,1.09)}
-  if(r.done)top=30;
-  r.boost=Math.max(0,r.boost-dt);if(r.boost>0)top+=c.boost*(i===0&&race.wave>0?1.5:1);
-  if(brake)top*=steer?.88:.55;
-  r.v+=clamp(top-r.v,-(brake?38:22)*dt,(c.acc+(r.boost>0?35:0))*dt*(1-.45*clamp(r.v/(c.top+c.boost),0,1)));
-  const grip=c.han*(brake?1.45:1)*clamp(r.v/30,.25,1)*(r.air?.4:1);
-  const want=steer*grip-(r.air?0:clamp(here.k*r.v*r.v*.3,-18,18));
-  r.vx+=(want-r.vx)*(1-Math.exp(-7*dt));r.x+=r.vx*dt;
-  /* split road: pick a side at the divider and stay on it */
-  const zone=inSplit(w.splits,r.s,L);
-  if(zone&&!r.split){r.split=true;r.route=r.x>=0?1:0}else if(!zone)r.split=false;
-  let lo=-HALF+1.6,hi=HALF-1.6;if(r.split){if(r.route)lo=2.2;else hi=-2.2}
-  if(r.x<lo||r.x>hi){const to=clamp(r.x,lo,hi);if(Math.abs(r.vx)>2)r.v*=1-.55*dt;r.x+=(to-r.x)*Math.min(1,dt*14);r.vx=0;r.v*=1-.2*dt}
-  const before=r.s;r.s+=r.v*dt*clamp(1/(1-clamp(here.k*r.x,-.4,.4)),.8,1.25);
-  w.pads.forEach(p=>{const m=((p.s-before)%L+L)%L;if(m<=r.s-before&&!r.air&&!(r.split&&r.route)&&Math.abs(r.x-p.x)<3.4){r.boost=Math.max(r.boost,1.5);if(!i)beep(660,.25)}});
-  /* height, ramps, jumps */
-  const up=r.split&&r.route===1,base=up?deckY(inSplit(w.splits,r.s,L),r.s,L):0;
-  let lift=0;
-  if(!r.air)for(const q of w.ramps){if(!!q.up!==up||Math.abs(r.x-q.x)>(q.barrel?3.3:4))continue;
-   const d=((r.s-q.s)%L+L)%L,d0=((before-q.s)%L+L)%L;
-   if(d<RAMP)lift=(d/RAMP)**2*2.1;
-   else if(d0<RAMP&&d<RAMP+15){r.air=true;r.airT=0;r.vy=(q.barrel?13.2:11)+r.v*(q.barrel?.055:.05);r.y=base+(q.barrel?2.8:2.1);r.barrel=q.barrel;r.dur=q.barrel?Math.max(1.35,2*r.vy/26+.2):2*r.vy/26+.05;if(!i)beep(330,.3)}}
-  if(r.air){r.airT+=dt;r.vy-=26*dt;r.y+=r.vy*dt;r.roll=r.barrel*TAU*(u=>u*u*(3-2*u))(clamp(r.airT/(r.dur*.92),0,1));
-   if(r.y<=base&&r.vy<0){r.air=false;r.y=base;r.roll=0;
-    if(!i){race.nitro=Math.min(1,race.nitro+(r.barrel?.45:.15));popup(r.barrel?'barrel':'jump');beep(r.barrel?990:700,.3)}r.barrel=0}
-  }else r.y=base+lift;
-  /* nitro bottles (player only), back after a few seconds */
-  if(i===0)w.nitro.forEach((b,j)=>{const m=((b.s-before)%L+L)%L;
-   if(m<=r.s-before+1&&Math.abs(r.x-b.x)<3&&r.y<3&&!(r.split&&r.route)&&!(race.taken[j]>race.t)){race.taken[j]=race.t+8;race.nitro=Math.min(1,race.nitro+.17);beep(1200,.12)}});
-  if(!r.done&&r.s>=L*LAPS){r.done=race.t;if(i===0)finish()}
+   steer=clamp((r.lane-r.x)*.11-here.k*r.v*r.v*.055,-1,1);
+   throttle=r.v<targetSpeed-2?1:0;
+   brake=r.v>targetSpeed+1?clamp((r.v-targetSpeed)*.09,.18,1):0;
+  }
+  const maxSpeed=player?c.top:c.top*r.skill;
+  const desired=throttle?maxSpeed:Math.min(maxSpeed,targetSpeed);
+  const accel=c.acc*(throttle?1:.22),decel=brake?Math.max(38,c.acc*2.1):0;
+  r.v+=clamp(desired-r.v,-(decel||9)*dt,accel*dt);
+  if(!throttle&&!brake)r.v=Math.max(0,r.v-1.6*dt);
+  const grip=clamp(c.han/(1+r.v*.018),.42,1.15);
+  const lateralDemand=steer*grip*13-here.k*r.v*r.v*.48;
+  const lateralLimit=clamp(19/(1+r.v*.012),5,19);
+  const want=clamp(lateralDemand,-lateralLimit,lateralLimit);
+  r.vx+=(want-r.vx)*(1-Math.exp(-(brake?5.5:4.2)*dt));r.x+=r.vx*dt;
+  const lo=-HALF+1.6,hi=HALF-1.6;
+  if(r.x<lo||r.x>hi){const to=clamp(r.x,lo,hi);r.v*=Math.abs(r.vx)>2?1-.7*dt:1;r.x+=(to-r.x)*Math.min(1,dt*10);r.vx=0}
+  r.s+=r.v*dt;r.y=0;r.air=false;r.roll=0;
+  if(!r.done&&r.s>=L*LAPS){r.done=race.t;if(player)finish()}
  });
- for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){const a=race.racers[i],b=race.racers[j],dx=a.x-b.x,d=(((a.s-b.s)%L)+L*1.5)%L-L/2;
-  if(Math.abs(d)<5&&Math.abs(dx)<3&&Math.abs(a.y-b.y)<2.5){const push=(3-Math.abs(dx))*(dx>=0?1:-1)*Math.min(1,dt*7);a.x=clamp(a.x+push/2,-HALF+1.6,HALF-1.6);b.x=clamp(b.x-push/2,-HALF+1.6,HALF-1.6);
-   const back=d<0?a:b;back.v*=1-.3*dt}}
+ for(let i=0;i<race.racers.length;i++)for(let j=i+1;j<race.racers.length;j++){
+  const a=race.racers[i],b=race.racers[j],dx=a.x-b.x,d=(((a.s-b.s)%L)+L*1.5)%L-L/2;
+  if(Math.abs(d)<5&&Math.abs(dx)<3){const push=(3-Math.abs(dx))*(dx>=0?1:-1)*Math.min(1,dt*5);
+   a.x=clamp(a.x+push/2,-HALF+1.6,HALF-1.6);b.x=clamp(b.x-push/2,-HALF+1.6,HALF-1.6);
+   const back=d<0?a:b;back.v=Math.max(0,back.v-3*dt)}
+ }
 }
 function rank(){const m=race.racers[0];return 1+race.racers.slice(1).filter(r=>r.done?(!m.done||r.done<m.done):(!m.done&&r.s>m.s)).length}
 const fmt=t=>`${Math.floor(t/60)}:${(t%60).toFixed(2).padStart(5,'0')}`;
@@ -437,14 +416,13 @@ $('enter').onclick=()=>{if(started)return;started=true;$('intro').hidden=true;se
 $('race').onclick=go;$('pause').onclick=()=>{if(screen==='race')setScreen('pause')};
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
- if(e.code==='KeyL'){if(!e.repeat)useNitro();return}
+ 
  if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat){if(screen==='race')setScreen('pause');else if(screen==='pause')acts.resume();else if(screen.endsWith('settings'))acts.closeSet();return}
  if(screen==='race')keys[e.code]=true});
 addEventListener('keyup',e=>{keys[e.code]=false});
 const away=()=>{keys={};if(screen==='race')setScreen('pause')};
 addEventListener('blur',away);document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
-$('nos').addEventListener('pointerdown',e=>{e.preventDefault();useNitro()});
-$('nos').addEventListener('click',e=>{if(e.detail===0)useNitro()});
+$('nos').hidden=true;
 for(const [id,k] of [['tl','KeyA'],['tr','KeyD'],['ts','KeyS']]){const b=$(id);
  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}keys[k]=true});
  for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>keys[k]=false)}
@@ -492,9 +470,7 @@ function hud(){
  $('pos').innerHTML=`${race.finished?race.place:rank()}<small>/6</small>`;
  $('lap').innerHTML=`${T('lap')} ${clamp(Math.floor(me.s/L)+1,1,LAPS)}/${LAPS} · ${fmt(Math.max(0,me.done||race.t))}`;
  $('spd').innerHTML=`${Math.round(me.v*4)} <small>${T('speedUnit')}</small>`;
- const nos=$('nos'),full=race.nitro>=.995;nos.classList.toggle('full',full);
- nos.querySelector('span').textContent=(full?T('shockwave'):race.drift?T('drift'):T('nitro'))+' [L]';
- nos.querySelector('i').style.width=race.nitro*100+'%';
+ $('nos').hidden=true;
  $('popup').textContent=race.popT>0?T(race.pop):'';
  $('big').textContent=race.t<0?Math.min(3,Math.ceil(-race.t)):race.t<1?T('go'):'';
  const x=$('map').getContext('2d');x.clearRect(0,0,260,260);const f=mapPath(x,world.path,260,260,16);
