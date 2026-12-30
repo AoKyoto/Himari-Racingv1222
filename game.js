@@ -66,10 +66,8 @@ const TRACKS=[
  {name:'Tokyo · Shibuya Night',seed:11,R:400,w:[[3,.13],[5,.04]],a:col(1,.12,.52),b:col(.05,.78,1),top:col(.004,.008,.035),low:col(.13,.035,.2),fog:col(.055,.025,.12),wet:.85,tint:col(1.04,.98,1.1),sh:col(0,.005,.03),dens:1.25,tall:1.25},
  {name:'Osaka · Dotonbori Night',seed:23,R:330,w:[[2,.16],[4,.07]],a:col(1,.48,.08),b:col(.95,.08,.38),top:col(.018,.006,.025),low:col(.22,.055,.075),fog:col(.1,.03,.055),wet:1,tint:col(1.1,.99,.92),sh:col(.01,0,.025),dens:1.4,tall:.8},
  {name:'Sapporo · North Lights',seed:37,R:520,w:[[3,.09],[2,.08]],a:col(.12,.62,1),b:col(.18,1,.78),top:col(.004,.018,.045),low:col(.025,.12,.2),fog:col(.018,.06,.1),wet:.45,tint:col(.94,1.06,1.12),sh:col(0,.012,.025),dens:.9,tall:.95},
- {name:'Akiba Voltage',seed:41,R:370,w:[[4,.1],[2,.06]],a:col(.3,1,.15),b:col(.6,.1,1),top:col(.006,.012,.02),low:col(.07,.1,.13),fog:col(.025,.04,.055),wet:.5,tint:col(.97,1.07,1),sh:col(.012,0,.028),dens:1.4,tall:.85},
  {name:'Nagasaki · Old Port',seed:53,R:390,w:[[3,.11],[6,.025]],a:col(.95,.48,.18),b:col(.32,.66,.88),top:col(.34,.58,.78),low:col(.68,.77,.84),fog:col(.48,.59,.68),wet:.08,tint:col(1.04,1.02,.96),sh:col(.08,.09,.12),dens:.95,tall:.62,torii:true,traditional:true,day:true,sun:col(.55,.72,.95)},
  {name:'Kyoto · Higashiyama Day',seed:67,R:450,w:[[5,.065],[3,.05]],a:col(.95,.48,.18),b:col(.32,.58,.78),top:col(.38,.62,.82),low:col(.72,.8,.86),fog:col(.52,.62,.69),wet:.04,tint:col(1.05,1.03,.98),sh:col(.08,.09,.12),dens:1.05,tall:.58,torii:true,traditional:true,day:true,sun:col(.52,.7,.96)},
- {name:'Crimson Expressway',seed:79,R:560,w:[[2,.13],[5,.035]],a:col(1,.03,.05),b:col(1,.3,.02),top:col(.035,0,.008),low:col(.28,.025,.015),fog:col(.11,.012,.014),wet:.4,tint:col(1.12,.94,.9),sh:col(0,.008,.018),dens:.9,tall:1.1}];
 const SUN=(()=>{const v=[.35,.27,.9],l=Math.hypot(...v);return v.map(x=>x/l)})();
 
 function buildPath(t){
