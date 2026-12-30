@@ -2,7 +2,7 @@
 const LANGS={en:"English",es:"Español",pt:"Português",ja:"日本語",ko:"한국어",zh:"中文"};
 const STR={
  "en": {
-  "tagline": "Hover racing · Cyber city",
+  "tagline": "Urban Japan · 3D street racing",
   "settings": "Settings",
   "cars": "Cars",
   "tracks": "Tracks",
@@ -49,7 +49,7 @@ const STR={
   "jump": "Big air! +Nitro"
  },
  "es": {
-  "tagline": "Carreras flotantes · Ciudad cyber",
+  "tagline": "Japón urbano · Carreras 3D",
   "settings": "Ajustes",
   "cars": "Autos",
   "tracks": "Pistas",
@@ -96,7 +96,7 @@ const STR={
   "jump": "¡Gran salto! +Nitro"
  },
  "pt": {
-  "tagline": "Corrida flutuante · Cidade cyber",
+  "tagline": "Japão urbano · Corrida 3D",
   "settings": "Ajustes",
   "cars": "Carros",
   "tracks": "Pistas",
@@ -143,7 +143,7 @@ const STR={
   "jump": "Grande salto! +Nitro"
  },
  "ja": {
-  "tagline": "ホバーレース · サイバーシティ",
+  "tagline": "アーバンジャパン · 3Dストリートレース",
   "settings": "設定",
   "cars": "マシン",
   "tracks": "コース",
@@ -190,7 +190,7 @@ const STR={
   "jump": "ビッグジャンプ！ +ニトロ"
  },
  "ko": {
-  "tagline": "호버 레이싱 · 사이버 시티",
+  "tagline": "어반 재팬 · 3D 스트리트 레이싱",
   "settings": "설정",
   "cars": "차량",
   "tracks": "트랙",
@@ -237,7 +237,7 @@ const STR={
   "jump": "대점프! +니트로"
  },
  "zh": {
-  "tagline": "悬浮竞速 · 赛博都市",
+  "tagline": "日本都市 · 3D街头竞速",
   "settings": "设置",
   "cars": "赛车",
   "tracks": "赛道",
