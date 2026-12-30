@@ -467,6 +467,8 @@ function mapPath(ctx,path,w,h,pad){const xs=path.pts.map(p=>p.x),zs=path.pts.map
 const paths=TRACKS.map(buildPath),css=c=>`rgb(${c.map(v=>Math.round(Math.pow(v,.45)*255))})`;
 function menuUI(){
  const onTrack=tab==='track',c=CARS[cfg.car],track=TRACKS[cfg.track],bests=store.get('best',{});
+ $('stepCar').innerHTML=`<i>01</i><b>${T('cars').toUpperCase()}</b>`;
+ $('stepTrack').innerHTML=`<i>02</i><b>${T('tracks').toUpperCase()}</b>`;
  $('stepCar').classList.toggle('active',!onTrack);
  $('stepTrack').classList.toggle('active',onTrack);
  $('stepTrack').classList.toggle('visited',onTrack);
@@ -475,7 +477,7 @@ function menuUI(){
  $('menuTitle').textContent=T(onTrack?'selectTrack':'selectCar');
  $('menuSubtitle').textContent=T(onTrack?'trackHint':'carHint');
  $('selectionLabel').textContent=T(onTrack?'chooseTrack':'chooseCar');
- $('selectionCount').textContent=onTrack?'05 CIRCUITS':'06 MACHINES';
+ $('selectionCount').textContent=onTrack?'05 '+T('tracks').toUpperCase():'06 '+T('cars').toUpperCase();
  $('stepPrompt').textContent=T(onTrack?'trackReady':'tapCar');
  $('backStep').hidden=!onTrack;
  $('backStep').textContent=T('backCars');
@@ -483,8 +485,8 @@ function menuUI(){
  $('race').textContent=T('race');
  const stat=(k,v,max)=>`<div class="spec-row"><div class="spec-head"><span>${T(k)}</span><b>${Math.round(v/max*100)}%</b></div><div class="meter"><i style="width:${clamp(v/max*100,0,100)}%"></i></div></div>`;
  if(!onTrack){
-  $('info').innerHTML=`<div class="selection-kicker">GARAGE / 0${cfg.car+1}</div>
-   <div class="cls">CLASS ${c.cls}</div><h2>${c.name}</h2>
+  $('info').innerHTML=`<div class="selection-kicker">${T('garageLabel')} / 0${cfg.car+1}</div>
+   <div class="cls">${T('classLabel')} ${c.cls}</div><h2>${c.name}</h2>
    <p class="info-note">${T('carDetails')}</p>
    <div class="garage-specs">
     <div class="garage-spec"><strong>${Math.round(c.top*4)}</strong><span>KM/H</span></div>
@@ -493,7 +495,7 @@ function menuUI(){
    </div>
    ${stat('topSpeed',c.top,100)}${stat('accel',c.acc,40)}${stat('handling',c.han,30)}`;
  }else{
-  $('info').innerHTML=`<div class="selection-kicker">CIRCUIT / 0${cfg.track+1}</div>
+  $('info').innerHTML=`<div class="selection-kicker">${T('circuitLabel')} / 0${cfg.track+1}</div>
    <div class="cls">${LAPS} LAPS · ${(paths[cfg.track].len*LAPS/1000).toFixed(1)} KM</div>
    <h2>${track.name}</h2><p class="info-note">${T('trackDetails')}</p>
    <div class="record-line"><span>${T('best')}</span><b>${bests[cfg.track]?fmt(bests[cfg.track]):'—'}</b></div>
@@ -504,14 +506,14 @@ function menuUI(){
   const b=document.createElement('button'),selected=i===(onTrack?cfg.track:cfg.car);
   b.className='card'+(selected?' on':'')+' stage-in';b.setAttribute('aria-pressed',selected);
   if(onTrack){
-   b.innerHTML=`<span class="card-no">CIRCUIT 0${i+1}</span><canvas width="200" height="76"></canvas><b>${o.name}</b><span>${(paths[i].len*LAPS/1000).toFixed(1)} KM · ${LAPS} LAPS</span>`;
+   b.innerHTML=`<span class="card-no">${T('circuitLabel').toUpperCase()} 0${i+1}</span><canvas width="200" height="76"></canvas><b>${o.name}</b><span>${(paths[i].len*LAPS/1000).toFixed(1)} KM · ${LAPS} LAPS</span>`;
    const x=b.querySelector('canvas').getContext('2d');mapPath(x,paths[i],200,76,5);
    x.strokeStyle=css(o.a);x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.stroke();
    x.strokeStyle='rgba(235,248,255,.6)';x.lineWidth=1.2;x.stroke();
   }else{
-   b.innerHTML=`<span class="card-no">MACHINE 0${i+1}</span><b>${o.name}</b><span>CLASS ${o.cls} · ${Math.round(o.top*4)} KM/H</span>`;
+   b.innerHTML=`<span class="card-no">${T('cars').toUpperCase()} 0${i+1}</span><b>${o.name}</b><span>CLASS ${o.cls} · ${Math.round(o.top*4)} KM/H</span>`;
   }
-  if(selected){const mark=document.createElement('span');mark.className='card-selected';mark.textContent='SELECTED';b.appendChild(mark)}
+  if(selected){const mark=document.createElement('span');mark.className='card-selected';mark.textContent=T('selectedMark');b.appendChild(mark)}
   b.onclick=()=>{
    if(onTrack){cfg.track=i;save();ui()}
    else{cfg.car=i;save();tab='track';ui()}
