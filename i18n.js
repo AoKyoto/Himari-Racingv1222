@@ -46,7 +46,10 @@ const STR={
   "noWebgl": "This game needs WebGL 2. Try a current browser with hardware acceleration on.",
   "shockwave": "Shockwave!",
   "barrel": "Barrel roll! +Nitro",
-  "jump": "Big air! +Nitro"
+  "jump": "Big air! +Nitro",
+  "classLabel": "CLASS",
+  "speedUnit": "km/h",
+  "fpsUnit": "FPS"
  },
  "es": {
   "tagline": "Japón urbano · Carreras 3D",
@@ -93,7 +96,10 @@ const STR={
   "noWebgl": "Este juego necesita WebGL 2. Usa un navegador actual con aceleración por hardware.",
   "shockwave": "¡Onda de choque!",
   "barrel": "¡Tonel! +Nitro",
-  "jump": "¡Gran salto! +Nitro"
+  "jump": "¡Gran salto! +Nitro",
+  "classLabel": "CLASE",
+  "speedUnit": "km/h",
+  "fpsUnit": "FPS"
  },
  "pt": {
   "tagline": "Japão urbano · Corrida 3D",
@@ -140,7 +146,10 @@ const STR={
   "noWebgl": "Este jogo precisa de WebGL 2. Use um navegador atual com aceleração de hardware.",
   "shockwave": "Onda de choque!",
   "barrel": "Giro aéreo! +Nitro",
-  "jump": "Grande salto! +Nitro"
+  "jump": "Grande salto! +Nitro",
+  "classLabel": "CLASSE",
+  "speedUnit": "km/h",
+  "fpsUnit": "FPS"
  },
  "ja": {
   "tagline": "アーバンジャパン · 3Dストリートレース",
@@ -187,7 +196,10 @@ const STR={
   "noWebgl": "このゲームにはWebGL 2が必要です。ハードウェアアクセラレーションを有効にした最新ブラウザをお使いください。",
   "shockwave": "衝撃波！",
   "barrel": "バレルロール！ +ニトロ",
-  "jump": "ビッグジャンプ！ +ニトロ"
+  "jump": "ビッグジャンプ！ +ニトロ",
+  "classLabel": "クラス",
+  "speedUnit": "km/h",
+  "fpsUnit": "FPS"
  },
  "ko": {
   "tagline": "어반 재팬 · 3D 스트리트 레이싱",
@@ -234,7 +246,10 @@ const STR={
   "noWebgl": "이 게임은 WebGL 2가 필요합니다. 하드웨어 가속을 켠 최신 브라우저를 사용하세요.",
   "shockwave": "충격파!",
   "barrel": "배럴 롤! +니트로",
-  "jump": "대점프! +니트로"
+  "jump": "대점프! +니트로",
+  "classLabel": "등급",
+  "speedUnit": "km/h",
+  "fpsUnit": "FPS"
  },
  "zh": {
   "tagline": "日本都市 · 3D街头竞速",
@@ -281,6 +296,9 @@ const STR={
   "noWebgl": "本游戏需要 WebGL 2。请使用开启硬件加速的新版浏览器。",
   "shockwave": "冲击波！",
   "barrel": "桶滚！+氮气",
-  "jump": "飞跃！+氮气"
+  "jump": "飞跃！+氮气",
+  "classLabel": "级别",
+  "speedUnit": "公里/小时",
+  "fpsUnit": "帧/秒"
  }
 };
